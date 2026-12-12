@@ -1,7 +1,7 @@
 'use client';
 
 import { isEqual } from 'lodash-es';
-import React, { memo, useEffect } from 'react';
+import React, { memo, useEffect, useMemo } from 'react';
 import { Flexbox } from 'react-layout-kit';
 
 import CharacterViewer from '@/features/CharacterViewer';
@@ -10,9 +10,11 @@ import { useGlobalStore } from '@/store/global';
 
 import Background from './Background';
 import ChatHistory from './ChatHistory';
+import { parseDisplayConfig } from './displayLink';
 import InputBar from './InputBar';
 import Operation from './Operation';
 import Settings from './Settings';
+import StageLink from './StageLink';
 import { useStyles } from './style';
 
 /**
@@ -34,6 +36,11 @@ export default memo(() => {
     isEqual,
   );
   const showChatSidebar = useGlobalStore((s) => s.showChatSidebar);
+  // 显示模式（PENS 舞台）：hash 里带 display=1，只留画布与显示桥。
+  const display = useMemo(
+    () => parseDisplayConfig(typeof window === 'undefined' ? '' : window.location.hash).display,
+    [],
+  );
 
   // 上次可能选的是本机导入的人物：先读一次本地库，再决定谁上台
   useEffect(() => {
@@ -63,22 +70,29 @@ export default memo(() => {
             <CharacterViewer
               key={currentCharacter.id}
               character={currentCharacter}
-              interactive={interactive}
+              interactive={display ? false : interactive}
+              toolbar={!display}
             />
           </div>
         ) : null}
         <Flexbox flex={1} className={styles.mask} />
-        {/* 左侧对话记录浮窗（默认半透明）：字幕只留最近一句，说过的都在这儿 */}
-        <ChatHistory />
-        {/* 底栏：中间是输入框（绝对居中的那一块留给右边按钮，互不挤）；台词在输入框正上方 */}
-        <div className={styles.docker}>
-          <InputBar />
-          <div className={styles.dockerRight}>
-            <Operation />
-          </div>
-        </div>
+        {display ? (
+          <StageLink />
+        ) : (
+          <>
+            {/* 左侧对话记录浮窗（默认半透明）：字幕只留最近一句，说过的都在这儿 */}
+            <ChatHistory />
+            {/* 底栏：中间是输入框（绝对居中的那一块留给右边按钮，互不挤）；台词在输入框正上方 */}
+            <div className={styles.docker}>
+              <InputBar />
+              <div className={styles.dockerRight}>
+                <Operation />
+              </div>
+            </div>
+          </>
+        )}
       </Flexbox>
-      <Settings />
+      {display ? null : <Settings />}
       <Background />
     </Flexbox>
   );

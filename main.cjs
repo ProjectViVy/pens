@@ -5,6 +5,10 @@ const { stopStage, STAGE_DIR } = require('./stage-session.cjs')
 const { registerStageIpc, setModelsDir } = require('./stage-window.cjs')
 const { registerVidolIpc } = require('./vidol-window.cjs')
 const { stopVidol } = require('./vidol-session.cjs')
+const { createStageBus } = require('./stage-bus.cjs')
+
+/** 舞台显示总线：后台起，面板退出时关。见 stage-bus.cjs。 */
+let stageBus = null
 
 /** 模型：环境变量优先，其次 stage-app 自己的 models/，都没有就让舞台自己报缺。 */
 function modelsDir() {
@@ -15,7 +19,7 @@ function modelsDir() {
 
 setModelsDir(modelsDir)
 registerStageIpc(ipcMain)
-registerVidolIpc(ipcMain)
+registerVidolIpc(ipcMain, () => stageBus)
 
 async function openPanelWindow() {
   const window = new BrowserWindow({
@@ -47,13 +51,20 @@ async function openPanelWindow() {
   await window.loadFile(path.join(__dirname, 'index.html'));
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
+  try {
+    stageBus = await createStageBus();
+  } catch (error) {
+    // 总线起不来时面板照常能用；DivaVidol 会落到「离线」而不是白屏。
+    console.error('[pens] stage bus 启动失败：', error);
+    stageBus = null;
+  }
   return openPanelWindow();
 }).catch((error) => {
   dialog.showErrorBox('PENS 启动失败', error.message);
   app.exit(1);
 });
 
-app.on('before-quit', () => { stopStage(); stopVidol() })
+app.on('before-quit', () => { stopStage(); stopVidol(); void stageBus?.close() })
 app.on('window-all-closed', () => app.quit());

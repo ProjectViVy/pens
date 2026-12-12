@@ -8,7 +8,9 @@ const net = require('node:net')
 const path = require('node:path')
 const fs = require('node:fs')
 
-const APP_DIR = path.join(__dirname, 'apps', 'diva-vidol')
+const APP_DIR = process.env.PENS_VIDOL_DIR
+  ? path.resolve(process.env.PENS_VIDOL_DIR)
+  : path.join(__dirname, 'apps', 'diva-vidol')
 const NEXT_BIN = path.join(APP_DIR, 'node_modules', 'next', 'dist', 'bin', 'next')
 const READY_TIMEOUT_MS = 240000
 

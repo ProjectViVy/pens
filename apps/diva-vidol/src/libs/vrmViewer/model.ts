@@ -31,6 +31,8 @@ export class Model {
 
   private _lookAtTargetParent: THREE.Object3D;
   private _lipSync?: LipSync;
+  /** 外部口型（PENS 显示总线）：返回当前 0..1 的开合权重；null = 用本地音频分析 */
+  private _mouthProvider: (() => number) | null = null;
   private _headHitbox?: THREE.Mesh;
   private _headHitboxSize: THREE.Vector3 = new THREE.Vector3(0.2, 0.25, 0.2);
   private _raycaster: THREE.Raycaster;
@@ -205,8 +207,22 @@ export class Model {
     this.emoteController?.playEmotion('neutral');
   }
 
+  /**
+   * 换口型来源：null = 回到本地音频分析；给函数 = 每帧向它要 0..1 的权重。
+   *
+   * 舞台（PENS 显示模式）不出声，口型由 DIVA 的音频时间轴经 MSP/SSE 送来，
+   * 这条入口就是把它接到 `emoteController.lipSync('aa', value)` 的地方。
+   */
+  public setMouthProvider(provider: (() => number) | null): void {
+    this._mouthProvider = provider;
+  }
+
   public update(delta: number): void {
-    if (this._lipSync) {
+    if (this._mouthProvider) {
+      const value = Number(this._mouthProvider());
+      const clamped = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
+      this.emoteController?.lipSync('aa', clamped);
+    } else if (this._lipSync) {
       const { volume } = this._lipSync.update();
       this.emoteController?.lipSync('aa', volume);
     }
