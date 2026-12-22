@@ -209,6 +209,8 @@ async function loadRuntime() {
  * @returns {Promise<{model: object, getView: () => object, setView: (view: object) => void, resetView: () => void, destroy: () => void}>}
  */
 export async function mount(canvas, {
+  // 外部口型提供者（显示总线）：返回 0..1 时覆盖 ParamMouthOpenY；返回 null 时交给本地假口型。
+  mouthProvider = null,
   modelPath, initialView = null, onReady, onView, follow = true,
   // 取档案/表情/动作要用哪个 fetch。独立舞台需要带令牌，所以由调用方注入；
   // 不注入就退回全局 fetch（测试与嵌入式场景）。
@@ -263,6 +265,15 @@ export async function mount(canvas, {
     const deltaMs = now - hookLast
     hookLast = now
     originalUpdateNaturalMovements?.apply(this, args)
+    // 外部口型（显示总线）：在表演层之后写，所以它优先于表演编译出来的 ParamMouthOpenY。
+    if (typeof mouthProvider === 'function') {
+      try {
+        const value = mouthProvider()
+        if (value !== null && value !== undefined && Number.isFinite(Number(value))) {
+          internalModel.coreModel.setParameterValueById('ParamMouthOpenY', Math.min(1, Math.max(0, Number(value))))
+        }
+      } catch (error) { console.warn('[live2d] 外部口型失败：', error?.message ?? error) }
+    }
     try {
       engine?.tick(deltaMs)
     } catch (error) {

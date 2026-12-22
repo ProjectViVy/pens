@@ -18,7 +18,7 @@ function modelsDir() {
 }
 
 setModelsDir(modelsDir)
-registerStageIpc(ipcMain)
+registerStageIpc(ipcMain, () => stageBus)
 registerVidolIpc(ipcMain, () => stageBus)
 
 async function openPanelWindow() {

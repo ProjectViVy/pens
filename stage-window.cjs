@@ -11,14 +11,17 @@ function setModelsDir(fn) {
   if (typeof fn === 'function') resolveModelsDir = fn
 }
 
-function registerStageIpc(ipcMain) {
+function registerStageIpc(ipcMain, getStageBus) {
   if (registered) return
   registered = true
   registerAppIpc(ipcMain, {
     id: 'stage',
     title: '数字人',
     partition: 'persist:pens-stage',
-    load: async () => (await ensureStage({ modelsDir: resolveModelsDir() })).url,
+    load: async () => {
+      const bus = typeof getStageBus === 'function' ? getStageBus() : null
+      return (await ensureStage({ modelsDir: resolveModelsDir(), ...(bus ? { bus } : {}) })).url
+    },
   })
 }
 

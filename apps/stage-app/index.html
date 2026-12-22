@@ -56,6 +56,83 @@
       const probe = await stage.probeRuntime()
       if (!probe.ok) throw new Error(`运行时缺文件：${(probe.missing ?? []).join('、')}`)
 
+      // 显示总线（PENS stage-bus）：没配就不连。口型由总线的时间轴驱动；总线不在时保留本地假口型。
+      let BUS = null
+      try { BUS = JSON.parse('__STAGE_BUS_CONFIG__' || '{}') } catch { BUS = null }
+      let busOnline = false
+      const busState = (state, since) => {
+        if (state === 'listening') setStatus('在听…')
+        else if (state === 'thinking') setStatus('在想…')
+        else if (state === 'speaking') setStatus('在说…')
+        else if (state === 'idle') setStatus('待机')
+        void since
+      }
+      // 字幕层：一个字幕元素，partial 斜体半透明，final 正文。
+      let captionEl = null
+      let captionTimer = null
+      const setCaption = (text, final) => {
+        if (!text) { if (captionEl) captionEl.style.display = 'none'; return }
+        if (!captionEl) {
+          captionEl = document.createElement('div')
+          captionEl.style.cssText = 'position:absolute;left:50%;bottom:12vh;transform:translateX(-50%);max-width:80vw;padding:12px 24px;border-radius:16px;background:rgba(12,16,22,.62);color:#fff;font:24px/1.5 system-ui,sans-serif;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;z-index:10'
+          document.getElementById('stage').appendChild(captionEl)
+        }
+        captionEl.style.display = ''
+        captionEl.style.fontStyle = final ? 'normal' : 'italic'
+        captionEl.style.opacity = final ? '1' : '0.7'
+        captionEl.textContent = text
+        if (captionTimer) clearTimeout(captionTimer)
+        captionTimer = setTimeout(() => { if (captionEl) captionEl.style.display = 'none' }, 10000)
+      }
+      // 口型时间轴：speech.begin 给 t0，mouth 包按 t_audio_ms/step_ms/values 覆盖 ParamMouthOpenY。
+      let mouthTimeline = null
+      const epochToPerf = (t0Epoch, nowPerf, nowEpoch) => nowPerf + (t0Epoch - nowEpoch)
+      const mouthValueAt = (timeline, nowPerf) => {
+        const audioMs = nowPerf - timeline.t0LocalMs - (timeline.outputLatencyMs || 0)
+        if (audioMs < 0) return 0
+        if (typeof timeline.lastChunkAtMs === 'number' && nowPerf - timeline.lastChunkAtMs > 150) return 0
+        for (const chunk of timeline.chunks) {
+          const span = chunk.stepMs * chunk.values.length
+          if (audioMs >= chunk.tAudioMs && audioMs < chunk.tAudioMs + span) {
+            const index = (audioMs - chunk.tAudioMs) / chunk.stepMs
+            const i = Math.floor(index)
+            if (i >= chunk.values.length - 1) return chunk.values[chunk.values.length - 1]
+            const frac = index - i
+            return chunk.values[i] * (1 - frac) + chunk.values[i + 1] * frac
+          }
+        }
+        return 0
+      }
+      const connectBus = () => {
+        if (!BUS || !BUS.url || !BUS.token) return
+        const source = new EventSource(`${BUS.url}/stage/events?token=${encodeURIComponent(BUS.token)}`)
+        source.onopen = () => { busOnline = true }
+        source.onerror = () => { busOnline = false }
+        const handle = (type, event) => {
+          if (type === 'state') busState(event.state, event.since_epoch_ms)
+          else if (type === 'speech') {
+            if (event.phase === 'begin' && typeof event.utterance_id === 'string') {
+              mouthTimeline = {
+                utteranceId: event.utterance_id,
+                t0LocalMs: epochToPerf(Number(event.t0_epoch_ms) || Date.now(), performance.now(), Date.now()),
+                outputLatencyMs: Number(event.output_latency_ms) || 0,
+                chunks: [],
+              }
+              busState('speaking')
+            } else if (event.phase === 'end') mouthTimeline = null
+          } else if (type === 'mouth' && mouthTimeline && event.utterance_id === mouthTimeline.utteranceId && Array.isArray(event.values)) {
+            mouthTimeline.chunks.push({ tAudioMs: Number(event.t_audio_ms) || 0, stepMs: Number(event.step_ms) || 50, values: event.values.map(Number) })
+            mouthTimeline.lastChunkAtMs = performance.now()
+            mouthTimeline.chunks.sort((a, b) => a.tAudioMs - b.tAudioMs)
+          } else if (type === 'caption') setCaption(String(event.text ?? ''), event.final !== false)
+          else if (type === 'stop') { mouthTimeline = null; setCaption(''); busState('idle') }
+          else if (type === 'hello' && event.state) busState(event.state)
+        }
+        for (const type of ['hello', 'state', 'speech', 'mouth', 'caption', 'stop']) {
+          source.addEventListener(type, ev => { try { handle(type, JSON.parse(ev.data)) } catch {} })
+        }
+      }
+
       const query = new URLSearchParams(location.search)
       const canvas = document.getElementById('c')
 
@@ -69,7 +146,13 @@
         headers: { ...init.headers ?? {}, 'x-stage-token': TOKEN },
       })
 
-      const handle = await stage.mount(canvas, { modelPath: target.modelPath, fetchImpl: stagedFetch })
+      const handle = await stage.mount(canvas, {
+        modelPath: target.modelPath,
+        fetchImpl: stagedFetch,
+        // 外部口型：总线时间轴有包且未断流时覆盖 ParamMouthOpenY；null 时保留本地假口型。
+        mouthProvider: () => (mouthTimeline ? mouthValueAt(mouthTimeline, performance.now()) : null),
+      })
+      connectBus()
 
       // 视图手势（滚轮缩放、拖动、双击复位）归 stage.mjs 管——它本来就在做，
       // 这里再写一套不但重复，还会互相抢事件。

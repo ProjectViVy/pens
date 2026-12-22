@@ -158,7 +158,14 @@ const server = createServer(async (req, res) => {
       const html = await readFile(join(ROOT, 'index.html'), 'utf8')
       res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-store' })
       // 页面自己不知道令牌，由服务端注入，避免把它写在静态文件里。
-      return res.end(html.replace('__STAGE_TOKEN__', TOKEN))
+      // 显示总线地址/令牌同理：由 PENS 主进程经环境变量传进来（没有总线就留空，页面不连）。
+      const busConfig = JSON.stringify({
+        url: process.env.STAGE_BUS_URL ?? '',
+        token: process.env.STAGE_BUS_TOKEN ?? '',
+      })
+      return res.end(html
+        .replace('__STAGE_TOKEN__', TOKEN)
+        .replace('__STAGE_BUS_CONFIG__', busConfig.replace(/</g, '\\u003c')))
     }
 
     if (path.startsWith('/api/')) {

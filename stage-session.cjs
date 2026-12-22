@@ -41,7 +41,7 @@ async function alive(port, token) {
   }
 }
 
-async function boot(modelsDir) {
+async function boot(modelsDir, extraEnv = {}) {
   const port = await freePort()
   const token = crypto.randomBytes(18).toString('base64url')
   // 在 Electron 里 process.execPath 是 electron.exe：必须让它退化成 node 才能跑 server.mjs。
@@ -59,6 +59,10 @@ async function boot(modelsDir) {
       STAGE_PORT: String(port),
       STAGE_TOKEN: token,
       ...(modelsDir ? { STAGE_MODELS: modelsDir } : {}),
+      // 显示总线地址与令牌（页面用它连 SSE 拿「听/想/说」+ 字幕 + 外部口型）；
+      // 没有总线时页面照常渲染、保留本地假口型。
+      ...(extraEnv.STAGE_BUS_URL ? { STAGE_BUS_URL: String(extraEnv.STAGE_BUS_URL) } : {}),
+      ...(extraEnv.STAGE_BUS_TOKEN ? { STAGE_BUS_TOKEN: String(extraEnv.STAGE_BUS_TOKEN) } : {}),
     },
   })
 
@@ -96,7 +100,7 @@ async function ensureStage(options = {}) {
     session = null
   }
   if (!pending) {
-    pending = boot(options.modelsDir)
+    pending = boot(options.modelsDir, options.bus ? { STAGE_BUS_URL: options.bus.url, STAGE_BUS_TOKEN: options.bus.token } : {})
       .then((result) => { session = result; return result })
       .finally(() => { pending = null })
   }
