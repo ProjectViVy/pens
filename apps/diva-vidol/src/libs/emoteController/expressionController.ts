@@ -63,11 +63,9 @@ export class ExpressionController {
     }
 
     if (this._currentLipSync) {
-      const weight =
-        this._currentEmotion === 'neutral'
-          ? this._currentLipSync.value * 0.5
-          : this._currentLipSync.value * 0.25;
-      this._expressionManager?.setValue(this._currentLipSync.preset, weight);
+      // 口型只由 lipSync 的 0..1 权重驱动：以前情绪表情会把口型压成 ×0.5/×0.25，
+      // 表情一亮起来嘴就张不开（docs/research/asr-tts-realtime.md §2.6）。
+      this._expressionManager?.setValue(this._currentLipSync.preset, this._currentLipSync.value);
     }
   }
 }

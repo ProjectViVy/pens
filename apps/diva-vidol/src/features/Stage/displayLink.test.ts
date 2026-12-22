@@ -7,6 +7,7 @@ import {
   clockToAudioMs,
   epochToLocal,
   interpEnvelope,
+  MOUTH_STALE_MS,
   mapExpression,
   mapMotion,
   mouthValueAt,
@@ -112,5 +113,13 @@ describe('mouthValueAt / appendMouthChunk', () => {
       1000,
     );
     expect(pruned.chunks.map((chunk) => chunk.tAudioMs)).toEqual([3000]);
+  });
+
+  it('缺包超过 150ms 口型归中（不会卡在半张）', () => {
+    const fresh = appendMouthChunk(timeline(), { tAudioMs: 0, stepMs: 100, values: [1] }, 1050);
+    expect(fresh.lastChunkAtMs).toBe(1050);
+    expect(mouthValueAt(fresh, 1050)).toBe(1);
+    expect(mouthValueAt(fresh, 1050 + MOUTH_STALE_MS - 1)).toBe(1);
+    expect(mouthValueAt(fresh, 1050 + MOUTH_STALE_MS + 1)).toBe(0);
   });
 });

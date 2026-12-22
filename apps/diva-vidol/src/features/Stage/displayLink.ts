@@ -31,7 +31,12 @@ export interface MouthTimeline {
   /** 扬声器输出延迟（毫秒），舞台整体后移这么多 */
   outputLatencyMs: number;
   chunks: MouthChunk[];
+  /** 最近一次收到 mouth 包的本页时间（performance.now）；缺包超过阈值就归中 */
+  lastChunkAtMs?: number;
 }
+
+/** 口型包断流的阈值：超过这段时间没有新包，嘴回到中立（避免卡在半张）。 */
+export const MOUTH_STALE_MS = 150;
 
 /** 从 location.hash 里读显示模式配置；recognize 不到就是普通模式。 */
 export function parseDisplayConfig(hash: string): DisplayConfig {
@@ -111,10 +116,11 @@ export function clockToAudioMs(
   return nowPerfMs - t0LocalMs - latency;
 }
 
-/** 取当前音频时刻该有的口型权重；没有覆盖到就闭嘴。 */
+/** 取当前音频时刻该有的口型权重；没有覆盖到就闭嘴。缺包超过 MOUTH_STALE_MS 也归中。 */
 export function mouthValueAt(timeline: MouthTimeline, nowPerfMs: number): number {
   const audioMs = clockToAudioMs(nowPerfMs, timeline.t0LocalMs, timeline.outputLatencyMs);
   if (audioMs < 0) return 0;
+  if (typeof timeline.lastChunkAtMs === 'number' && nowPerfMs - timeline.lastChunkAtMs > MOUTH_STALE_MS) return 0;
   for (const chunk of timeline.chunks) {
     const span = chunk.stepMs * chunk.values.length;
     if (audioMs >= chunk.tAudioMs && audioMs < chunk.tAudioMs + span) {
@@ -136,5 +142,5 @@ export function appendMouthChunk(
     .concat(chunk)
     .filter((item) => item.tAudioMs + item.stepMs * item.values.length >= cutoff)
     .sort((a, b) => a.tAudioMs - b.tAudioMs);
-  return { ...timeline, chunks };
+  return { ...timeline, chunks, lastChunkAtMs: nowPerfMs };
 }

@@ -58,6 +58,7 @@ export default function StageLink() {
     [],
   );
   const [caption, setCaption] = useState('');
+  const [captionFinal, setCaptionFinal] = useState(true);
   const [stageState, setStageState] = useState<StageStateName>('idle');
   const [online, setOnline] = useState(false);
 
@@ -185,6 +186,8 @@ export default function StageLink() {
         case 'caption': {
           if (typeof event.text === 'string' && event.text.trim()) {
             setCaption(event.text);
+            // partial 字幕用斜体/半透明显示；final 替换时恢复正文样式。
+            setCaptionFinal(event.final !== false);
             clearCaptionLater();
           }
           break;
@@ -192,6 +195,7 @@ export default function StageLink() {
         case 'stop': {
           timelineRef.current = null;
           setCaption('');
+          setCaptionFinal(true);
           setStageState('idle');
           const model = useGlobalStore.getState().viewer.model;
           model?.stopSpeak();
@@ -294,6 +298,8 @@ export default function StageLink() {
             color: '#fff',
             fontSize: 26,
             lineHeight: 1.5,
+            fontStyle: captionFinal ? 'normal' : 'italic',
+            opacity: captionFinal ? 1 : 0.7,
             textAlign: 'center',
             textShadow: '0 2px 10px rgba(0, 0, 0, 0.45)',
             backdropFilter: 'blur(2px)',
