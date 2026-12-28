@@ -81,6 +81,9 @@ function mountAccounts(body) {
       const expiry = id === 'feishu' ? '完成扫码和应用确认。' : '5 分钟内有效。'
       return ['等待打开', (service.openFailed ? '浏览器启动失败。' : '若浏览器没有打开，') + '请复制链接到本机浏览器，' + expiry]
     }
+    if (reason === 'FEISHU_21001') {
+      return ['策略限制', '飞书平台策略拒绝访问（21001）。请联系管理员或飞书支持核查，处理后重新验证。']
+    }
     if (reason === 'AUTH_REQUIRED' || reason === 'GOOGLE_CLIENT_REQUIRED') {
       if (id === 'github') return ['待登录', '请先在本机运行 gh auth login。']
       if (id === 'feishu') return ['待授权', '在飞书官方页面确认应用，或使用已有应用凭据。']
@@ -133,7 +136,10 @@ function mountAccounts(body) {
     main.onclick = () => command('retry', id)
     if (id === 'github') return
     alt.hidden = false
-    if (status === 'verified' || state.saved || ['PENS_UNAVAILABLE', 'PROVIDER_UNREACHABLE', 'GOOGLE_API_DISABLED', 'MSP_DISCONNECTED'].includes(reason)) {
+    if (reason === 'FEISHU_21001') {
+      alt.textContent = '使用已有应用'
+      alt.onclick = configure
+    } else if (status === 'verified' || state.saved || ['PENS_UNAVAILABLE', 'PROVIDER_UNREACHABLE', 'GOOGLE_API_DISABLED', 'MSP_DISCONNECTED'].includes(reason)) {
       alt.textContent = '重新授权'
       alt.onclick = () => g && !configured ? configure() : command('connect', id)
     } else {

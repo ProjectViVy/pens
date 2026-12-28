@@ -4,6 +4,8 @@ export function createService(credentials, { accessToken, action, fail, pageSize
     const { app_id, app_secret } = credentials
     if (!app_id || !app_secret) fail('AUTH_REQUIRED')
     const res = await request(base + 'auth/v3/tenant_access_token/internal', { body: { app_id, app_secret } })
+    // A completed app registration can still be denied a token by Feishu.
+    if (res.code === 21001) fail('FEISHU_21001')
     if (res.code !== 0) fail('AUTH_REQUIRED')
     return { token: res.tenant_access_token, expires: res.expire }
   })
