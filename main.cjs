@@ -9,6 +9,8 @@ const { createStageBus } = require('./stage-bus.cjs')
 
 /** 舞台显示总线：后台起，面板退出时关。见 stage-bus.cjs。 */
 let stageBus = null
+let panel
+require('./accounts.cjs').registerAccounts(require('electron'), () => panel)
 
 /** 模型：环境变量优先，其次 stage-app 自己的 models/，都没有就让舞台自己报缺。 */
 function modelsDir() {
@@ -38,6 +40,7 @@ async function openPanelWindow() {
     },
   });
 
+  panel = window.webContents
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', (event) => event.preventDefault());
   window.webContents.on('before-input-event', (event, input) => {
@@ -48,7 +51,7 @@ async function openPanelWindow() {
   });
 
   window.once('ready-to-show', () => window.show());
-  await window.loadFile(path.join(__dirname, 'index.html'));
+  await window.loadFile(path.join(__dirname, 'index.html'), process.argv.includes('--accounts') ? { hash: 'accounts' } : {});
 }
 
 app.whenReady().then(async () => {

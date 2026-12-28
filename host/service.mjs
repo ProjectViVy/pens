@@ -60,6 +60,14 @@ export async function request(url, { token, query, body, method, form } = {}) {
     fail(err.name === 'TimeoutError' ? 'PROVIDER_TIMEOUT' : 'PROVIDER_UNREACHABLE')
   }
   if (!response.ok) {
+    if (response.status === 403 && target.hostname.endsWith('.googleapis.com')) {
+      // The upstream message can include project IDs and console URLs. Expose
+      // only the fixed diagnostic, so users don't keep redoing OAuth.
+      const payload = await response.json().catch(() => null)
+      if (Array.isArray(payload?.error?.details) &&
+          payload.error.details.some(d => d?.reason === 'SERVICE_DISABLED')) fail('GOOGLE_API_DISABLED')
+      fail('PROVIDER_FORBIDDEN')
+    }
     await response.body?.cancel()
     if (response.status === 401 || (form && response.status === 400)) fail('AUTH_REQUIRED')
     if (response.status === 403) fail('PROVIDER_FORBIDDEN')

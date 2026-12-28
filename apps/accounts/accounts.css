@@ -1,0 +1,81 @@
+.accounts {
+  --ac-panel: #fff;
+  --ac-muted: #eef4fa;
+  --ac-positive: #16705c;
+  --ac-wait: #925b16;
+  --ac-action: #205fae;
+  color: var(--ink);
+  margin: 0 auto;
+  max-width: 920px;
+}
+.dark .accounts {
+  --ac-panel: #233c50;
+  --ac-muted: #2f4c63;
+  --ac-positive: #81e5c9;
+  --ac-wait: #f4ce8c;
+  --ac-action: #95cbff;
+}
+.ac-heading, .ac-brand, .ac-actions, .ac-privacy { display: flex; align-items: center; gap: 12px }
+.ac-heading { justify-content: space-between; margin-bottom: 20px }
+.ac-heading h2 { font-size: 21px; font-weight: 650 }
+.ac-count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums }
+.ac-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+.ac-card {
+  display: flex; flex-direction: column; align-items: stretch;
+  padding: 24px; background: var(--ac-panel); border-radius: 20px;
+  border: 1px solid var(--line); box-shadow: 0 4px 12px #28476506;
+}
+.ac-brand h3 { font-size: 17px; line-height: 1.3; font-weight: 650 }
+.ac-mark { background: white; border: 1px solid #dce6ee; border-radius: 14px; padding: 9px; flex: none }
+.ac-mark svg { display: block; width: 28px; height: 28px }
+.ac-badge {
+  display: inline-flex; flex: none; align-items: center; justify-content: center;
+  gap: 6px; margin-left: auto; border-radius: 50px; padding: 4px 10px;
+  font-size: 12px; font-weight: 600; color: var(--muted); background: var(--ac-muted);
+}
+.ac-badge::before { content: ""; height: 6px; width: 6px; border-radius: 50%; background: currentColor }
+.ac-card[data-status="verified"] .ac-badge { color: var(--ac-positive); background: #25af8718 }
+.ac-card:is([data-status="waiting"], [data-status="failed"]) .ac-badge { color: var(--ac-wait); background: #e1a2411c }
+.ac-scope { font-size: 14px; margin: 20px 0 6px }
+.ac-note, .ac-privacy { font-size: 13px; color: var(--muted); overflow-wrap: anywhere }
+.ac-note { margin: 0 0 24px }
+.ac-privacy { margin-top: 20px; gap: 8px }
+.ac-privacy svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7 }
+.ac-actions { flex-wrap: wrap; margin-top: auto; gap: 8px }
+.ac-actions button { font-weight: 600; font-size: 13px; padding: 10px 16px; border-radius: 11px; min-height: 40px }
+.ac-main { background: #2265b7; color: white }
+.ac-main:not(:disabled):hover { background: #174c92 }
+.ac-main:disabled { cursor: wait; opacity: .7 }
+.ac-alt { background: transparent; color: var(--ac-action) }
+.ac-alt:hover, .ac-card[data-status="verified"] .ac-main { background: var(--ac-muted); color: var(--ac-action) }
+.ac-card[data-status="verified"] .ac-main:hover { background: #2369ab29 }
+.ac-fields { display: grid; gap: 12px; margin-bottom: 18px }
+.ac-link { display: flex; align-items: center; gap: 8px; margin: -8px 0 16px }
+.ac-link button { flex: none; font-size: 13px; font-weight: 600; border-radius: 8px; padding: 10px 8px }
+.ac-card .ac-link input { margin-top: 0; font-size: 13px; user-select: text }
+.ac-fields label, .ac-link { font-size: 13px; color: var(--muted) }
+.ac-fields input, .ac-link input {
+  display: block; width: 100%; min-width: 0; margin-top: 5px; padding: 9px 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink);
+}
+.ac-compact { grid-column: 1/-1; display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: center }
+.ac-compact .ac-brand { grid-column: 1/-1 }
+.ac-compact .ac-scope, .ac-compact .ac-note { margin: 4px 0 0 60px }
+.ac-compact .ac-actions { grid-column: 2; grid-row: 2 / span 2 }
+@media(max-width: 865px) {
+  .ac-grid { grid-template-columns: 1fr }
+  .ac-card { padding: 20px }
+  .ac-compact { display: flex }
+  .ac-compact .ac-scope { margin: 16px 0 6px }
+  .ac-compact .ac-note { margin: 0 0 20px }
+}
+@media(max-width: 530px) {
+  .ac-heading h2 { font-size: 17px }
+  .ac-card { padding: 15px }
+  .ac-brand { gap: 8px; flex-wrap: wrap }
+  .ac-brand h3 { font-size: 15px }
+  .ac-mark { padding: 7px; border-radius: 10px }
+  .ac-mark svg { width: 22px; height: 22px }
+  .ac-privacy { align-items: flex-start }
+  .ac-actions button { padding-inline: 12px }
+}

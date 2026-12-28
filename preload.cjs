@@ -1,7 +1,8 @@
-// 面板与主进程之间只有四个动作：开关数字人、开关 DivaVidol。不给渲染层任何别的能力。
+// Only the local panel can request account operations. No raw IPC or stored secrets.
 const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('pens', {
+  accounts: (operation, id, form) => ipcRenderer.invoke('pens:accounts', operation, id, form),
   openStage: () => ipcRenderer.invoke('stage:open'),
   closeStage: () => ipcRenderer.invoke('stage:close'),
   openVidol: () => ipcRenderer.invoke('vidol:open'),

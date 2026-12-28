@@ -24,6 +24,7 @@ function launch(entry, token, credentials) {
   // Do not pass the DSH environment or the Host discovery token to a node.
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
     /^(SystemRoot|TEMP|TMP|TMPDIR|https?_proxy|no_proxy|NODE_EXTRA_CA_CERTS)$/i.test(key)))
+  if (process.versions.electron) env.ELECTRON_RUN_AS_NODE = '1'
   for (const key of Object.keys(env)) {
     if (/^https?_proxy$/i.test(key) && /^[\w.-]+:\d+$/.test(env[key])) env[key] = 'http://' + env[key]
   }

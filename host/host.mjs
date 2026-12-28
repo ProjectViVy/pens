@@ -287,7 +287,7 @@ export function createPensHost({
     try {
       const node = await startMspAbility(bundle, def, credentialsFor, unavailable)
       clients.add(node)
-      Object.assign(rec, node.descriptor, { executeAction: node.executeAction })
+      Object.assign(rec, node.descriptor, { executeAction: node.executeAction, node })
       Object.assign(rec, evaluateCompleteness(rec))
       if (!rec.complete) rec.status = 'unavailable'
       return rec
@@ -405,8 +405,33 @@ export function createPensHost({
     return record
   }
 
-  async function reloadBundles() {
+  async function refreshService(id) {
+    const prev = abilities.get(id)
+    if (!['google-workspace', 'feishu'].includes(id) || !prev?.reload) {
+      throw makeError('ABILITY_NOT_FOUND', 'Unknown account service')
+    }
+    for (const [key, lease] of leases) {
+      if (lease.abilityId === id) revokeLease(key)
+    }
+    prev.status = 'starting'
+    if (prev.node) {
+      clients.delete(prev.node)
+      await prev.node.stop()
+    }
+    const next = await prev.reload()
+    next.reload = prev.reload
+    abilities.set(id, next)
+    catalogRevision++
+    mspServer?.broadcastManifestUpdate()
+    return formatAbilityCard(next)
+  }
+
+  async function reloadBundles(serviceId) {
     if (reloadInFlight) {
+      if (serviceId) {
+        await reloadInFlight
+        return reloadBundles(serviceId)
+      }
       reloadQueued = true
       return reloadInFlight
     }
@@ -414,7 +439,8 @@ export function createPensHost({
       let summary
       do {
         reloadQueued = false
-        summary = await performReloadBundles()
+        summary = serviceId ? await refreshService(serviceId) : await performReloadBundles()
+        serviceId = undefined
       } while (reloadQueued && running)
       return summary
     })().finally(() => {
@@ -458,6 +484,7 @@ export function createPensHost({
           record = await importMcpAbility(bundle, def)
         } else if (srcType === 'msp') {
           record = await importMspAbility(bundle, def)
+          record.reload = () => importMspAbility(bundle, def)
         } else {
           record = buildIncompleteAbility(bundle, def, `source_type_${srcType || 'unknown'}_not_connected`)
         }
@@ -650,6 +677,11 @@ export function createPensHost({
 
   async function handleSignalRequest({ pattern, path: signalPath, payload }) {
     if (pattern === 'pens/host') {
+      if (signalPath === 'refresh_service') {
+        if (!['google-workspace', 'feishu'].includes(payload?.id)) throw makeError('INVALID_ARGUMENTS', 'Unknown service')
+        await reloadBundles(payload.id)
+        return formatAbilityCard(abilities.get(payload.id))
+      }
       if (signalPath === 'approvals_list') {
         pruneExpiredApprovals()
         return {

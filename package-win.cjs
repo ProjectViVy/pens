@@ -10,6 +10,9 @@ const appFiles = new Set([
   '/index.html',
   '/main.cjs',
   '/preload.cjs',
+  '/accounts.cjs',
+  '/stage-bus.cjs',
+  '/apps',
   '/package.json',
   '/app-window.cjs',
   '/stage-session.cjs',
@@ -28,13 +31,15 @@ async function packageDemo() {
     arch: 'x64',
     electronVersion: manifest.devDependencies.electron,
     out: outputDirectory,
-    asar: true,
+    // The managed Node runtime needs real paths for provider modules and directory watches.
+    asar: false,
     prune: false,
     overwrite: true,
     // Packager passes slash-normalized paths relative to the app root.
     ignore: (filePath) => {
       const normalized = filePath.replace(/\\/g, '/');
       if (excluded.test(normalized)) return true;
+      if (/^\/(?:host|bundles|apps\/accounts)(?:\/|$)/.test(normalized)) return false;
       if (normalized.startsWith('/apps/stage-app/')) return false;
       if (normalized.startsWith('/apps/diva-vidol/')) return false;
       return !appFiles.has(normalized);

@@ -34,3 +34,4 @@ const shutdown = async () => {
 }
 process.on('SIGINT', () => { void shutdown() })
 process.on('SIGTERM', () => { void shutdown() })
+if (process.send) process.once('disconnect', shutdown)
