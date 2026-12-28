@@ -4,7 +4,7 @@ const { setGlobalProxyFromEnv } = require('node:http')
 const { join } = require('node:path')
 const { pathToFileURL } = require('node:url')
 
-async function manager({ app, shell, dialog, BrowserWindow }, panel) {
+async function manager({ app, shell, dialog, BrowserWindow, session }, panel) {
   const { createSkillManager } = await import('./host/skill-manager.mjs')
   const { createAccounts, hostConnection } = await import('./host/accounts.mjs')
   const { resolveDefaultPensHome } = await import('./host/host.mjs')
@@ -74,13 +74,43 @@ async function manager({ app, shell, dialog, BrowserWindow }, panel) {
     })
     return { ok: true }
   }
-  return {accounts,skills,cloudhop}
+  async function buddyBrain(operation) {
+    const { openAppWindow, closeAppWindow } = require('./app-window.cjs')
+    const id = 'buddy-brain'
+    if (operation === 'close') {
+      closeAppWindow(id)
+      return { ok: true }
+    }
+    if (operation !== 'open') return { ok: false }
+    const source = app.isPackaged ? join(process.resourcesPath, id) : join(__dirname, '..', id, 'dist', id)
+    if (!app.isPackaged && !existsSync(join(source, 'pens-bundle.json'))) {
+      const build = join(scripts, 'setup-buddy-brain.mjs')
+      const execute = require('node:util').promisify(require('node:child_process').execFile)
+      await execute(process.env.DIVA_SHELL_NODE || 'node', [build, '--if-missing'], { windowsHide: true })
+    }
+    const { buddySurface } = await import('./host/buddy-brain.mjs')
+    const { url, authorize, stop } = await buddySurface({ home, source, connect })
+    const partition = 'pens-buddy-brain'
+    const requests = session.fromPartition(partition).webRequest
+    requests.onBeforeSendHeaders(authorize)
+    await openAppWindow({
+      id, title: 'Buddy Brain', url, partition, width: 1360, height: 900, minWidth: 880, minHeight: 630,
+      onClosed() {
+        requests.onBeforeSendHeaders(null)
+        void stop()
+        const view = panel()
+        if (view && !view.isDestroyed()) view.send('pens:buddyBrain-closed')
+      },
+    })
+    return { ok: true }
+  }
+  return {accounts,skills,cloudhop,buddyBrain}
 }
 
 function registerPanel(electron, panel) {
   const trusted = pathToFileURL(join(__dirname, 'index.html')).href
   let ready
-  for (const key of ['accounts','skills','cloudhop']) {
+  for (const key of ['accounts','skills','cloudhop','buddyBrain']) {
     electron.ipcMain.handle('pens:'+key, async (event, operation, id, form) => {
       if (event.sender !== panel() || !event.senderFrame ||
           event.senderFrame !== event.sender.mainFrame || ![trusted, trusted + '#accounts'].includes(event.senderFrame.url)) {
@@ -91,6 +121,7 @@ function registerPanel(electron, panel) {
         return await (await ready)[key](operation, id, form)
       } catch {
         if (key === 'cloudhop') return { ok: false, error: '请检查云端快递应用包和 PENS 连接' }
+        if (key === 'buddyBrain') return { ok: false, error: '请检查 Buddy Brain 应用包、Node.js 和 PENS 连接' }
         return { error: key === 'accounts' ? 'ACCOUNT_OPERATION_FAILED' : 'UNAVAILABLE' }
       }
     })

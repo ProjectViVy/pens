@@ -18,6 +18,11 @@ contextBridge.exposeInMainWorld('pens', {
     return () => ipcRenderer.removeListener('pens:skills-changed', changed)
   },
   openStage: () => ipcRenderer.invoke('stage:open'),
+  openBuddyBrain: () => ipcRenderer.invoke('pens:buddyBrain', 'open'),
+  closeBuddyBrain: () => ipcRenderer.invoke('pens:buddyBrain', 'close'),
+  onBuddyBrainClosed(listener) {
+    ipcRenderer.on('pens:buddyBrain-closed', () => listener())
+  },
   openCloudhop: () => ipcRenderer.invoke('pens:cloudhop', 'open'),
   closeCloudhop: () => ipcRenderer.invoke('pens:cloudhop', 'close'),
   onCloudhopClosed(listener) {

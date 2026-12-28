@@ -23,6 +23,14 @@ const artwork = (() => {
   }
   const copies = (n, draw) => Array.from({length:n}, (_,i) => draw(i)).join('')
   const icons = {
+    'buddy-brain': `<g shape-rendering="crispEdges">
+      <path fill="#12433b" d="M45 32V18h-9V9h13v9h5v6h5v-9h14v9h-7v5H54v6zM22 32h56v6h6v10h6v21h-6v7h-7v6H23v-6h-7v-7h-6V48h6V38h6Z"/>
+      <path fill="#cdfe77" d="M37 10h11v8H37zM59 16h13v7H59z"/>
+      <path fill="#fff5cf" d="M23 38h54v6h2v26h-6v6H27v-6h-6V44h2z"/>
+      <path fill="#10443f" d="M32 46h36v4h5v14h-5v4H32v-4h-5V50h5z"/>
+      <path fill="#8bffcd" d="M35 51h7v10h-7zm23 0h7v10h-7z"/>
+      <path fill="#ffb753" d="M13 51h6v14h-6zm68 0h6v14h-6z"/>
+    </g>`,
     cloudhop: `<g shape-rendering="crispEdges">
       <path fill="#fffdec" d="M0 47h8v-6h12v6h6v8H0zm80 8h6v-8h14v15H80z"/>
       <path fill="#ffcc32" stroke="#fff7b5" stroke-width="3" d="M78 13v7h7v7h-7v7h-7v-7h-7v-7h7v-7Z"/>

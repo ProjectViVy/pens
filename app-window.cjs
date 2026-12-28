@@ -15,7 +15,7 @@ const DEFAULTS = {
   backgroundColor: '#0b0f14',
 }
 
-async function openAppWindow({ id, title, url, partition, width, height, onClosed }) {
+async function openAppWindow({ id, title, url, partition, width, height, minWidth, minHeight, onClosed }) {
   const existing = windows.get(id)
   if (existing && !existing.isDestroyed()) {
     existing.show()
@@ -29,6 +29,8 @@ async function openAppWindow({ id, title, url, partition, width, height, onClose
     ...DEFAULTS,
     ...(width ? { width } : {}),
     ...(height ? { height } : {}),
+    ...(minWidth ? { minWidth } : {}),
+    ...(minHeight ? { minHeight } : {}),
     show: false,
     autoHideMenuBar: true,
     webPreferences: {
@@ -69,7 +71,6 @@ async function openAppWindow({ id, title, url, partition, width, height, onClose
 function closeAppWindow(id) {
   const window = windows.get(id)
   if (window && !window.isDestroyed()) window.close()
-  windows.delete(id)
 }
 
 /** 注册 `<id>:open` / `<id>:close` 两个 IPC；`load()` 负责把应用拉起来并给出地址。 */

@@ -25,9 +25,13 @@ const appFiles = new Set([
 const excluded = /^\/apps\/(?:stage-app\/(?:models|\.cache|demo\/Hiyori|vendor\/live2dcubismcore\.min\.js)|diva-vidol\/(?:node_modules|\.next|\.env))/;
 
 async function packageDemo() {
+  execFileSync(process.execPath, [path.join(__dirname, '../../scripts/setup-buddy-brain.mjs')], { stdio: 'inherit' });
   const [bundleDirectory] = await packager({
     dir: __dirname,
-    extraResource: path.join(__dirname, '..', 'cloudhop'),
+    extraResource: [
+      path.join(__dirname, '..', 'cloudhop'),
+      path.join(__dirname, '..', 'buddy-brain', 'dist', 'buddy-brain'),
+    ],
     name: manifest.productName,
     platform: 'win32',
     arch: 'x64',
