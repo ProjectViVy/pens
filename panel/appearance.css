@@ -1,5 +1,15 @@
-/* The desktop supplies eight resolved colours. Keep the local wallpaper and
-   tone preferences intact underneath the linked appearance. */
+/* Keep the home screen, miniature and local swatches on the same gradients. */
+body {
+  --lake:linear-gradient(to bottom right,light-dark(#287881,#154451),light-dark(#354a80,#18213e));
+  --green:linear-gradient(to bottom right,light-dark(#38795f,#174638),light-dark(#1f5262,#102c3a));
+  --gray:linear-gradient(to bottom right,light-dark(#69747e,#343e4a),light-dark(#40495a,#191f2d));
+  --wallpaper:var(--lake);
+}
+body[data-tone=green],[data-choice=green] { --wallpaper:var(--green) }
+body[data-tone=gray],[data-choice=gray] { --wallpaper:var(--gray) }
+[data-choice=blue] { --wallpaper:var(--lake) }
+.wallpaper,.look-preview,.tone-options span { background:var(--wallpaper) }
+
 body[data-skin] {
   --ink:var(--diva-text); --muted:color-mix(in srgb,var(--diva-secondary) 87%,var(--ink));
   --line:var(--diva-border); --solid:var(--diva-layer); --paper:var(--diva-raised);
@@ -10,26 +20,16 @@ body[data-skin] {
   --rim:color-mix(in srgb,var(--line) 75%,transparent);
   --shadow:color-mix(in srgb,var(--diva-text) 9%,transparent);
   --lift:0 10px 32px -9px var(--shadow),0 2px 5px -2px var(--shadow);
-  --wash:var(--diva-brand); --warm:var(--diva-emphasis); --soft:var(--diva-raised);
+  --wallpaper:linear-gradient(to bottom left,
+    color-mix(in srgb,var(--sky,var(--diva-emphasis)) 16%,var(--diva-base)),
+    color-mix(in srgb,var(--diva-brand) 3%,var(--diva-base)) 52%,
+    color-mix(in srgb,var(--diva-brand) 19%,var(--diva-base)));
   background:var(--diva-base);
 }
-body[data-skin=diva] { --warm:#ff9a45; --soft:#ffd9d1 }
+body[data-skin=diva] { --sky:#ff9a45 }
 body[data-skin].dark {
   --control:color-mix(in srgb,var(--diva-brand) 55%,var(--diva-base));
   --shadow:#0004;
-}
-[data-skin] :is(.wallpaper,.look-preview) {
-  filter:none;
-  background:
-    radial-gradient(ellipse at 0 85%,color-mix(in srgb,var(--wash) 13%,transparent),transparent 52%),
-    radial-gradient(ellipse at 85% 0,color-mix(in srgb,var(--warm) 14%,transparent),transparent 58%),
-    var(--diva-base);
-}
-[data-skin] .wallpaper::after,[data-skin] .look-preview::before {
-  content:""; position:absolute; inset:0;
-  mask:url(ribbon.svg) center / 100% 100% no-repeat;
-  background:linear-gradient(123deg,var(--warm),var(--wash) 26%,var(--soft) 52%,var(--warm) 74%,var(--wash));
-  opacity:.42;
 }
 [data-skin] .status,[data-skin] .hero-time,[data-skin] .hero-time button,
 [data-skin] #desktop .app { color:var(--ink); text-shadow:none }
@@ -73,12 +73,9 @@ body[data-skin] .widget [data-symbol],body[data-skin] .timer [data-symbol] { col
 .settings #sync-hint { margin:0; padding:16px 0; color:var(--muted); font-size:14px; line-height:1.5 }
 .look-preview {
   width:49%; flex:none; aspect-ratio:1.68; position:relative; overflow:hidden; border-radius:16px;
-  container-type:inline-size; background:url(glass.svg) center / 100% 100%; color:#fff;
+  container-type:inline-size; color:#fff;
   box-shadow:inset 0 0 0 1px #14355018,0 4px 20px #00203a14;
 }
-[data-tone=gray]:not([data-skin]) .look-preview { filter:grayscale(.82) }
-[data-tone=green]:not([data-skin]) .look-preview { filter:hue-rotate(-30deg) }
-.dark:not([data-skin]) .look-preview::before { content:""; position:absolute; inset:0; background:#07152a79 }
 [data-skin] .look-preview { color:var(--ink) }
 .mini-clock { position:absolute; left:10%; top:22%; font:300 7cqw/1 var(--time-font); letter-spacing:-.05em }
 .mini-widgets { position:absolute; left:35%; right:10%; top:18%; height:23%; display:grid; grid-template-columns:1fr 1.7fr; gap:3cqw }
@@ -101,9 +98,7 @@ body[data-skin] .widget [data-symbol],body[data-skin] .timer [data-symbol] { col
 .switch:checked::before { transform:translateX(20px) }
 .tone-options { display:flex; gap:16px; padding:2px 2px 22px }
 .tone-options button { flex:1; font-size:14px; flex-direction:column; color:var(--muted) }
-.tone-options span { width:100%; height:clamp(48px,9vh,82px); border-radius:12px; background:url(glass.svg) center/100% 100%; margin-bottom:4px }
-[data-choice=green] span { filter:hue-rotate(-30deg) }
-[data-choice=gray] span { filter:grayscale(.82) }
+.tone-options span { width:100%; height:clamp(48px,9vh,82px); border-radius:12px; margin-bottom:4px }
 .tone-options button[aria-pressed=true] { color:var(--accent); font-weight:600 }
 .tone-options button[aria-pressed=true] span { outline:2px solid var(--ink); outline-offset:2px }
 @media(max-width:620px) {

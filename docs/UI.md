@@ -23,9 +23,10 @@ serve the standalone Electron window and the PENS tab in DIVA.
 - **User direction** — A classic tablet layout, using the second reference for
   the large clock on the left, widgets above the apps on the right and a split
   dock. Preserve the open space around the clock.
-- **Implementation choice** — Keep the PENS wordmark at the top left. Use
-  `panel/glass.svg` as a full-bleed wallpaper, `panel/lake.png` for the notebook
-  and clock, and `panel/sunrise.svg` for the empty album. The album switches
+- **Implementation choice** — Keep the PENS wordmark at the top left. The home
+  screen and its preview share one diagonal CSS gradient in `panel/appearance.css`.
+  It uses the desktop palette or local light and dark tones. Keep
+  `panel/lake.png` for the notebook and clock and `panel/sunrise.svg` for the empty album. The album switches
   to the latest locally imported photo for this session.
 - **Implementation choice** — On 常用, place the focus and note widgets above
   six apps. Put the calendar and quick actions on 今日 to the left and all

@@ -41,14 +41,7 @@ h1,h2,h3,p { margin:0 }
 svg { display:block; flex:none }
 .symbol { width:1em; height:1em }
 [data-symbol] { display:inline-flex; flex:none }
-.wallpaper {
-  position:absolute; inset:0; z-index:-1; background:#27668b url(glass.svg) center / 100% 100% no-repeat;
-  transition:filter .4s ease;
-}
-.wallpaper::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#03284222,transparent 23%,transparent 60%,#032a4515); transition:background .45s }
-[data-tone="green"] .wallpaper { filter:hue-rotate(-30deg) saturate(.8) }
-[data-tone="gray"] .wallpaper { filter:grayscale(.82) }
-.dark .wallpaper::after { background:#07152a79 }
+.wallpaper { position:absolute; inset:0; z-index:-1 }
 .status,.tools,.wordmark { display:flex; align-items:center }
 .status {
   position:relative; z-index:2; justify-content:space-between; height:var(--status);
@@ -135,8 +128,6 @@ dialog::backdrop { background:#091e4059; backdrop-filter:blur(8px) }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition-duration:0s !important } }
 
 @media(aspect-ratio < 6/5) {
-  .wallpaper { background-size:175% 100%; background-position:8% center }
-  .wallpaper::after { background:linear-gradient(180deg,#03284552,#09395b18 55%,#06345138) }
   #desktop { --tile:min(12vw,8.5dvh); --caption:clamp(13px,1.7dvh,20px) }
   #dock { --tile:min(9vw,8.5dvh) }
   #pages-nav { height:6%; bottom:min(17.5%,calc(5.5% + 13.5vw)) }
