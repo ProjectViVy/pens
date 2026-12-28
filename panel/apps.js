@@ -136,27 +136,6 @@ function calendar(body) {
   $('#go-today').onclick = () => draw()
 }
 
-function settings(body) {
-  body.innerHTML = `<div class="settings">
-    <h2>外观</h2>
-    <div class="paper">
-      <label class="section-row" for="dark-mode">深色外观<input id="dark-mode" type="checkbox" role="switch"></label>
-      <div class="section-row">桌面色调
-        <div class="form-row">${[['blue','湖蓝'],['green','青绿'],['gray','银灰']].map(([tone,name])=>
-          `<button class="swatch" data-choice="${tone}" aria-label="${name}" title="${name}"></button>`).join('')}</div>
-      </div>
-    </div>
-    <h2>应用</h2>
-    <div class="paper">
-      <button class="section-row" data-open="accounts">账号连接 ${symbol('next')}</button>
-      <div class="section-row">安装应用<small>应用商店暂未连接</small></div>
-    </div></div>`
-  const dark = $('#dark-mode')
-  setTheme(document.body.classList.contains('dark'),document.body.dataset.tone)
-  dark.onchange = () => changeTheme(dark.checked)
-  body.querySelectorAll('[data-choice]').forEach(b=>{ b.onclick = () => changeTheme(dark.checked,b.dataset.choice) })
-}
-
 const tasks = loadValue('tasks',[])
 const contacts = loadValue('contacts',[])
 function checklist(body, contact) {

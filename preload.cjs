@@ -2,6 +2,13 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('pens', {
+  embedded: false,
+  onTheme(listener) {
+    const receive = (_event, palette) => { if (palette) listener(palette) }
+    ipcRenderer.on('pens:theme-change', receive)
+    ipcRenderer.invoke('pens:theme').then(value => receive(null,value)).catch(() => {})
+    return () => ipcRenderer.removeListener('pens:theme-change', receive)
+  },
   accounts: (operation, id, form) => ipcRenderer.invoke('pens:accounts', operation, id, form),
   openStage: () => ipcRenderer.invoke('stage:open'),
   closeStage: () => ipcRenderer.invoke('stage:close'),

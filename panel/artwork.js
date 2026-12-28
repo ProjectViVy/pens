@@ -3,6 +3,7 @@
 // A single set of vector masters is shared by the launchers, dock, search and switcher.
 const artwork = (() => {
   const paths = {
+    palette: 'M12 2a10 10 0 1 0 0 20c4 0-2-7 4-7h2c6 0 5-13-6-13ZM7 10h.3M11 6.8h.3M16 8h.3M7 15h.3',
     search: 'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0',
     switch: 'M15 17H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2ZM9 7h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z',
     moon: 'M21.8 14A10.1 10.1 0 0 1 10 2.2 10.1 10.1 0 1 0 21.8 14Z',

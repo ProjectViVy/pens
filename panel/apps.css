@@ -52,20 +52,6 @@
 #month-grid { margin-top:22px; font-size:clamp(15px,1.8vw,22px) }
 .calendar .month-grid { gap:min(1.85vh,22px) 0 }
 .calendar .form-row { gap:4px }
-.settings { max-width:680px }
-.settings h2 { margin:0 0 16px }
-.settings .paper { padding:0 22px; margin-bottom:30px }
-.settings .section-row { height:72px; font-size:16px }
-.settings .section-row + .section-row { border-top:1px solid var(--line) }
-.settings button.section-row:hover { color:var(--accent) }
-#dark-mode { appearance:none; background:#8797ab77; width:52px; height:31px; border-radius:22px; padding:3px; cursor:pointer; transition:background var(--fast) }
-#dark-mode::before { content:""; display:block; width:25px; aspect-ratio:1; border-radius:50%; background:white; box-shadow:0 2px 5px #142a423b; transition:transform .18s }
-#dark-mode:checked { background:#27ae80 }
-#dark-mode:checked::before { transform:translateX(21px) }
-.swatch { background:linear-gradient(135deg,#9fdedb,#266daa); width:34px; height:34px; margin:4px; border-radius:50% }
-[data-choice=green] { background:linear-gradient(135deg,#a5e5c2,#337776) }
-[data-choice=gray] { background:linear-gradient(135deg,#d6dbe2,#4a5766) }
-.swatch[aria-pressed=true] { outline:2px solid var(--accent); outline-offset:3px }
 .collection .paper,.photo-grid { margin-top:22px; padding:0 20px }
 .list-row { justify-content:space-between; min-height:64px; padding:7px 0 }
 .list-row + .list-row { border-top:1px solid var(--line) }
@@ -109,7 +95,6 @@
   .calendar .form-row { gap:0 }
   .calendar .icon-button { width:30px }
   .calendar h2 { font-size:16px }
-  .settings .paper { padding:0 14px }
   [data-app=contacts] .field:first-child { flex-basis:100% }
   .notebook .save-status { font-size:12px }
 }

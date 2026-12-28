@@ -34,6 +34,14 @@ serve the standalone Electron window and the PENS tab in DIVA.
   `--glass` for widgets and `--surface` for app panels. Use `--ink` and
   `--muted` inside panels and shadowed white labels over the wallpaper.
   Respect reduced motion and preserve keyboard focus when returning home.
+- **User direction** — PENS can follow the active DIVA skin without replacing
+  the tablet layout or restarting applications.
+- **Implementation choice** — The embedded launcher follows by default.
+  Standalone windows opt in from 设置 → 主题与外观. The preview, widget
+  surfaces, page control, application labels, dialogs and account view use
+  the resolved palette in `panel/appearance.css`. Keep photos, drawings and
+  stage renderers independent. Disabling follow restores the local theme.
+  `appearance.cjs` shares only the palette, scheme, skin ID and revision.
 
 ## Operations
 

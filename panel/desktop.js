@@ -33,20 +33,6 @@ function toast(text) {
   toastTimeout = setTimeout(() => { target.hidden = true }, 3000)
 }
 
-function setTheme(dark, tone) {
-  document.body.classList.toggle('dark', dark)
-  document.body.dataset.tone = tone
-  $('#theme-toggle').innerHTML = symbol(dark ? 'sun' : 'moon')
-  $('#theme-toggle').setAttribute('aria-pressed', String(dark))
-  $('#theme-toggle').title = dark ? '切换到浅色外观' : '切换到深色外观'
-  if ($('#dark-mode')) $('#dark-mode').checked = dark
-  document.querySelectorAll('[data-choice]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.choice === tone)))
-}
-function changeTheme(dark, tone = document.body.dataset.tone) {
-  setTheme(dark, tone)
-  if (!save('appearance', { dark, tone })) toast('外观只在本次会话中保留')
-}
-
 function selectPage(index) {
   current = index
   pages.forEach((page,i) => {
@@ -222,9 +208,7 @@ function openSearch() {
 }
 
 setupHome()
-const appearance = loadValue('appearance',{})
-setTheme(Boolean(appearance.dark),appearance.tone || 'blue')
-$('#theme-toggle').onclick = () => changeTheme(!document.body.classList.contains('dark'))
+initAppearance()
 $('#return-home').onclick = $('#home-indicator').onclick = home
 $('#close-app').onclick = () => stop(active)
 $('#search-launch').onclick = openSearch

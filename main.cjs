@@ -10,6 +10,7 @@ const { createStageBus } = require('./stage-bus.cjs')
 /** 舞台显示总线：后台起，面板退出时关。见 stage-bus.cjs。 */
 let stageBus = null
 let panel
+require('./appearance.cjs').registerTheme({ app, ipcMain }, () => panel && !panel.isDestroyed() ? BrowserWindow.fromWebContents(panel) : null)
 require('./accounts.cjs').registerAccounts(require('electron'), () => panel)
 
 /** 模型：环境变量优先，其次 stage-app 自己的 models/，都没有就让舞台自己报缺。 */

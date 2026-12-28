@@ -100,7 +100,7 @@ svg { display:block; flex:none }
 [data-symbol=moon]:not(button) { color:#7849fa }
 .dark [data-symbol=moon]:not(button) { color:#b99fff }
 [data-countdown] { font-variant-numeric:tabular-nums }
-.focus-widget time { font-weight:400; font-size:calc(3.65 * var(--unit)); letter-spacing:-.035em }
+.focus-widget time { font-weight:400; font-size:calc(3.65 * var(--unit)); line-height:1.12; letter-spacing:-.035em }
 .play {
   flex:none; width:calc(4.1 * var(--unit)); aspect-ratio:1; border-radius:50%; color:white;
   background:linear-gradient(145deg,#996aff,#5928e8); font-size:calc(1.92 * var(--unit));

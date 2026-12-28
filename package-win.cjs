@@ -11,6 +11,7 @@ const appFiles = new Set([
   '/main.cjs',
   '/preload.cjs',
   '/accounts.cjs',
+  '/appearance.cjs',
   '/stage-bus.cjs',
   '/apps',
   '/package.json',
