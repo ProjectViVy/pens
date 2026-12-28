@@ -14,8 +14,8 @@ function trusted(contents) {
   return contents && !contents.isDestroyed() && [local,local+'#accounts'].includes(contents.getURL())
 }
 
-// A local snapshot also lets separately launched PENS windows opt into the desktop palette.
-function registerTheme({app,ipcMain}, panel, source) {
+// The desktop owns the theme. Standalone windows follow its last good snapshot.
+function registerTheme({app,ipcMain}, panel, embedded = false) {
   const dir = process.env.PENS_HOME || path.join(app.getPath('appData'),'agent-diva-dsh')
   const name = 'pens-theme.json'
   const file = path.join(dir,name)
@@ -39,15 +39,9 @@ function registerTheme({app,ipcMain}, panel, source) {
       if (fs.statSync(file).size <= 1024) publish(JSON.parse(fs.readFileSync(file,'utf8')))
     } catch { /* No desktop palette yet. Keep the local appearance. */ }
   }
-  if (source) {
-    ipcMain.on('shell:palette', async (event, value) => {
-      const sender = event.sender, frame = event.senderFrame
-      if (sender !== source.daily() || !frame || frame !== sender.mainFrame || !valid(value)) return
-      try {
-        const expected = new URL(await source.origin())
-        if (!['http:','https:'].includes(expected.protocol) || sender.isDestroyed() ||
-            frame !== sender.mainFrame || new URL(frame.url).origin !== expected.origin || !publish(value)) return
-      } catch { return }
+  if (embedded) {
+    return value => {
+      if (!publish(value)) return
       const view = panel()
       if (view) view.setBackgroundColor(value.colors[0].slice(0,7))
       try {
@@ -55,7 +49,7 @@ function registerTheme({app,ipcMain}, panel, source) {
         fs.writeFileSync(file+'.tmp',JSON.stringify(latest))
         fs.renameSync(file+'.tmp',file)
       } catch { console.warn('[PENS] 无法为独立窗口保存桌面配色') }
-    })
+    }
   } else {
     try {
       fs.mkdirSync(dir,{recursive:true})

@@ -37,11 +37,13 @@ serve the standalone Electron window and the PENS tab in DIVA.
   Respect reduced motion and preserve keyboard focus when returning home.
 - **User direction** — PENS can follow the active DIVA skin without replacing
   the tablet layout or restarting applications.
-- **Implementation choice** — The embedded launcher follows by default.
-  Standalone windows opt in from 设置 → 主题与外观. The preview, widget
+- **Implementation choice** — The desktop gear next to Minimize controls
+  DIVA, DSH and PENS. Standalone windows follow the latest desktop snapshot
+  automatically. Local controls are available until the first snapshot.
+  设置 → 主题与外观 shows the current theme. The preview, widget
   surfaces, page control, application labels, dialogs and account view use
   the resolved palette in `panel/appearance.css`. Keep photos, drawings and
-  stage renderers independent. Disabling follow restores the local theme.
+  stage renderers independent.
   `appearance.cjs` shares only the palette, scheme, skin ID and revision.
 
 ## Operations

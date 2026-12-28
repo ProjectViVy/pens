@@ -69,7 +69,8 @@ body[data-skin] .widget [data-symbol],body[data-skin] .timer [data-symbol] { col
 .settings button.section-row:hover { color:var(--accent) }
 .account-entry { display:flex; align-items:center; gap:14px; --tile:36px }
 .look-info { display:flex; gap:clamp(20px,3vw,42px); align-items:center; padding:24px 0 }
-.look-info + label,.settings #local-look { border-top:1px solid var(--line) }
+.settings #sync-hint,.settings #local-look { border-top:1px solid var(--line) }
+.settings #sync-hint { margin:0; padding:16px 0; color:var(--muted); font-size:14px; line-height:1.5 }
 .look-preview {
   width:49%; flex:none; aspect-ratio:1.68; position:relative; overflow:hidden; border-radius:16px;
   container-type:inline-size; background:url(glass.svg) center / 100% 100%; color:#fff;
