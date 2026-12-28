@@ -27,6 +27,7 @@ const excluded = /^\/apps\/(?:stage-app\/(?:models|\.cache|demo\/Hiyori|vendor\/
 async function packageDemo() {
   const [bundleDirectory] = await packager({
     dir: __dirname,
+    extraResource: path.join(__dirname, '..', 'cloudhop'),
     name: manifest.productName,
     platform: 'win32',
     arch: 'x64',

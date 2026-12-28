@@ -15,7 +15,7 @@ const DEFAULTS = {
   backgroundColor: '#0b0f14',
 }
 
-async function openAppWindow({ id, title, url, partition, width, height }) {
+async function openAppWindow({ id, title, url, partition, width, height, onClosed }) {
   const existing = windows.get(id)
   if (existing && !existing.isDestroyed()) {
     existing.show()
@@ -51,10 +51,18 @@ async function openAppWindow({ id, title, url, partition, width, height }) {
     window.setTitle(title)
   })
   window.on('closed', () => {
-    if (windows.get(id) === window) windows.delete(id)
+    if (windows.get(id) === window) {
+      windows.delete(id)
+      onClosed?.()
+    }
   })
 
-  await window.loadURL(url)
+  try {
+    await window.loadURL(url)
+  } catch (error) {
+    if (!window.isDestroyed()) window.destroy()
+    throw error
+  }
   return { ok: true, url }
 }
 

@@ -6,6 +6,7 @@ const nativeApps = {
   accounts: {title:'账号连接', description:'Google · GitHub · 飞书', keywords:'谷歌 授权'},
   skills: {title:'技能管理', description:'导入和管理外置技能', keywords:'skill 插拔 SKILL.md'},
   digitalhuman: {title:'数字人', description:'Live2D 舞台', open:'openStage', close:'closeStage'},
+  cloudhop: {title:'云端快递', description:'横版跳跃 · DIVA 观战', keywords:'游戏 冒险 兔子 cloudhop', open:'openCloudhop', close:'closeCloudhop'},
 }
 if (window.pens?.vidolAvailable) {
   nativeApps.vidol = {title:'DivaVidol', description:'VRM 舞台', open:'openVidol', close:'closeVidol'}
@@ -14,6 +15,10 @@ const ids = Object.keys(nativeApps)
 const pages = [$('#today-page'), $('#main-page'), $('#library-page')]
 const viewport = $('#pages')
 const running = new Set()
+window.pens?.onCloudhopClosed?.(() => {
+  running.delete('cloudhop')
+  if ($('#switch-dialog').open) renderRunning()
+})
 const starting = new Set()
 let current = 1
 let active = null

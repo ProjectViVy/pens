@@ -55,13 +55,32 @@ async function manager({ app, shell, dialog, BrowserWindow }, panel) {
     },
     reveal: dir => shell.openPath(dir),
   })
-  return {accounts,skills}
+  async function cloudhop(operation) {
+    const { openAppWindow, closeAppWindow } = require('./app-window.cjs')
+    if (operation === 'close') {
+      closeAppWindow('cloudhop')
+      return { ok: true }
+    }
+    if (operation !== 'open') return { ok: false }
+    const { cloudhopUrl } = await import('./host/cloudhop.mjs')
+    const source = join(app.isPackaged ? process.resourcesPath : join(__dirname, '..'), 'cloudhop')
+    const url = await cloudhopUrl({ home, source, connect })
+    await openAppWindow({
+      id: 'cloudhop', title: '云端快递', url, partition: 'pens-cloudhop', width: 1100, height: 660,
+      onClosed() {
+        const view = panel()
+        if (view && !view.isDestroyed()) view.send('pens:cloudhop-closed')
+      },
+    })
+    return { ok: true }
+  }
+  return {accounts,skills,cloudhop}
 }
 
 function registerPanel(electron, panel) {
   const trusted = pathToFileURL(join(__dirname, 'index.html')).href
   let ready
-  for (const key of ['accounts','skills']) {
+  for (const key of ['accounts','skills','cloudhop']) {
     electron.ipcMain.handle('pens:'+key, async (event, operation, id, form) => {
       if (event.sender !== panel() || !event.senderFrame ||
           event.senderFrame !== event.sender.mainFrame || ![trusted, trusted + '#accounts'].includes(event.senderFrame.url)) {
@@ -71,6 +90,7 @@ function registerPanel(electron, panel) {
         ready ??= manager(electron, panel)
         return await (await ready)[key](operation, id, form)
       } catch {
+        if (key === 'cloudhop') return { ok: false, error: '请检查云端快递应用包和 PENS 连接' }
         return { error: key === 'accounts' ? 'ACCOUNT_OPERATION_FAILED' : 'UNAVAILABLE' }
       }
     })

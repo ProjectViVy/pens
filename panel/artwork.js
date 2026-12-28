@@ -23,6 +23,16 @@ const artwork = (() => {
   }
   const copies = (n, draw) => Array.from({length:n}, (_,i) => draw(i)).join('')
   const icons = {
+    cloudhop: `<g shape-rendering="crispEdges">
+      <path fill="#fffdec" d="M0 47h8v-6h12v6h6v8H0zm80 8h6v-8h14v15H80z"/>
+      <path fill="#ffcc32" stroke="#fff7b5" stroke-width="3" d="M78 13v7h7v7h-7v7h-7v-7h-7v-7h7v-7Z"/>
+      <path fill="#203151" d="M25 13h15v5h5v20h5V18h5v-5h10v5h5v25h5v5h5v20h-5v5h-5v10h5v17H25V83h5V73h-5v-5h-5V48h5v-5h5V33h-5Z"/>
+      <path fill="#fffdeb" d="M30 18h10v25h15V23h5v-5h5v25h-5v5h10v5h5v10h-5v5H30v-5h-5V53h5v-5h5V33h-5Zm5 65h30v5h5v12H30V88h5Z"/>
+      <path fill="#ff9c9d" d="M35 23h5v15h-5zm20 5h5v10h-5zM35 58h10v5H35zm30 0h5v5h-5z"/>
+      <path fill="#203151" d="M45 53h5v10h-5zm15 0h5v10h-5zM55 63h5v5h-5z"/>
+      <path fill="#fa394c" d="M30 73h40v5h-5v5H35v5H20v5H5V83h10v-5h15Z"/>
+      <path fill="#ff8452" d="M35 73h30v5H35z"/>
+    </g>`,
     accounts: `<g transform="rotate(-43 50 50)" stroke="white" stroke-linecap="round" stroke-width="8" fill="none">
       <path d="M43 64a15.5 15.5 0 0 1-7 1.5H24a15.5 15.5 0 1 1 0-31h12a15.5 15.5 0 0 1 14 9M57 36a15.5 15.5 0 0 1 7-1.5h12a15.5 15.5 0 1 1 0 31H64a15.5 15.5 0 0 1-14-9M35 50h30"/></g>`,
     skills: `<g stroke-linejoin="round" stroke-linecap="round">
