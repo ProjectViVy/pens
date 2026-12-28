@@ -96,6 +96,9 @@ function discoverSkillsInDir({ bundleId, bundleVersion, bundleDir, skillsRelDir 
   const skillsRoot = safeResolveInside(bundleDir, skillsRelDir)
   if (!skillsRoot || !fs.existsSync(skillsRoot)) return []
 
+  // A declared skills path can include intermediate junctions.
+  const root = fs.realpathSync(bundleDir)
+  if (fs.realpathSync(skillsRoot) !== path.resolve(root, skillsRelDir)) return []
   const candidateDirs = collectSkillDirsRecursive(skillsRoot)
   const candidateSet = new Set(candidateDirs)
 
@@ -161,7 +164,7 @@ export function scanBundles(bundleDirs = []) {
         continue
       }
 
-      if (manifest.schema !== BUNDLE_SCHEMA || !manifest.id || !manifest.version) {
+      if (manifest?.schema !== BUNDLE_SCHEMA || !manifest.id || !manifest.version) {
         errors.push({
           dir: bundleDir,
           error: `pens-bundle.json must specify schema="${BUNDLE_SCHEMA}", id, and version`,
@@ -221,6 +224,9 @@ export function scanBundles(bundleDirs = []) {
 }
 
 export function readSkillPayload(skill) {
+  if (!fs.existsSync(skill.skillFile) || !fs.lstatSync(skill.skillFile).isFile()) {
+    throw Object.assign(new Error('Skill no longer available'), { code:'SKILL_NOT_FOUND' })
+  }
   const content = fs.readFileSync(skill.skillFile, 'utf8')
   return {
     id: skill.id,
@@ -236,7 +242,9 @@ export function readSkillPayload(skill) {
 
 export function readSkillResourcePayload(skill, relPath) {
   const resolved = safeResolveInside(skill.dir, relPath)
-  if (!resolved || !fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+  if (!resolved || !skill.resources.includes(relPath) || !fs.existsSync(resolved) ||
+      fs.realpathSync(resolved) !== path.resolve(fs.realpathSync(skill.dir), relPath) ||
+      !fs.statSync(resolved).isFile()) {
     const err = new Error(`Skill resource not found or forbidden: ${relPath}`)
     err.code = 'SKILL_RESOURCE_NOT_FOUND'
     throw err

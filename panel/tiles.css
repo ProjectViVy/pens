@@ -11,6 +11,7 @@
 }
 .tile svg { width:100%; height:100%; grid-area:1/1; filter:drop-shadow(0 calc(.022 * var(--tile)) calc(.022 * var(--tile)) #00205855) }
 .tile-accounts { background:linear-gradient(145deg,#66fae5,#00b9be 50%,#0096b0 86%) }
+.tile-skills { background:linear-gradient(155deg,#d4b0ff,#9763f4 44%,#603bc9 87%,#785cf8) }
 .tile-digitalhuman { background:linear-gradient(145deg,#a7ccff,#698bf9 60%,#4956e4) }
 .tile-vidol { background:linear-gradient(155deg,#ffafd6,#dd62e9 30%,#7826e6 62%,#9d8eff) }
 .tile-clock { background:linear-gradient(155deg,#63697b,#2e3342 54%,#151b27) }

@@ -200,6 +200,8 @@ export function createPensHost({
   /** @type {Map<string, object>} */
   const pendingApprovals = new Map()
   let scanErrors = []
+  let providerDirs = new Map()
+  const changedDirs = new Set()
 
   const APPROVAL_TTL_MS = 10 * 60_000
 
@@ -449,21 +451,44 @@ export function createPensHost({
     return reloadInFlight
   }
 
+  function providers(scanned) {
+    return new Map(scanned.bundles.filter(b => b.abilities.length || b.surfaces.length)
+      .map(b => [b.dir, b.digest]))
+  }
+
+  function indexSkills(scanned) {
+    skills.clear()
+    for (const sk of scanned.skills) skills.set(sk.id, sk)
+    skillRevision += 1
+  }
+
+  // A pure skill change must not close providers, revoke leases or drop pending approvals.
+  async function refreshSkills(changed) {
+    if (reloadInFlight) await reloadInFlight
+    const scanned = scanBundles(scanDirs)
+    if (changed) {
+      const next = providers(scanned)
+      if (changed.has(null) || next.size !== providerDirs.size ||
+          [...next].some(([dir, digest]) => changed.has(dir) || providerDirs.get(dir) !== digest)) {
+        return reloadBundles()
+      }
+    }
+    indexSkills(scanned)
+    if (mspServer && running) mspServer.broadcastManifestUpdate()
+    return getSkillSummaries()
+  }
+
   async function performReloadBundles() {
+    const scanned = scanBundles(scanDirs)
     leases.clear()
     lastObservation.clear()
     pendingApprovals.clear()
     abilities.clear()
     await stopClients()
-    skills.clear()
     surfaces.clear()
-
-    const scanned = scanBundles(scanDirs)
     scanErrors = scanned.errors
-
-    for (const sk of scanned.skills) {
-      skills.set(sk.id, sk)
-    }
+    providerDirs = providers(scanned)
+    indexSkills(scanned)
 
     for (const bundle of scanned.bundles) {
       for (const surf of bundle.surfaces) {
@@ -493,7 +518,6 @@ export function createPensHost({
     }
 
     catalogRevision += 1
-    skillRevision += 1
     if (mspServer && running) {
       mspServer.broadcastManifestUpdate()
     }
@@ -677,6 +701,7 @@ export function createPensHost({
 
   async function handleSignalRequest({ pattern, path: signalPath, payload }) {
     if (pattern === 'pens/host') {
+      if (signalPath === 'refresh_skills') return refreshSkills()
       if (signalPath === 'refresh_service') {
         if (!['google-workspace', 'feishu'].includes(payload?.id)) throw makeError('INVALID_ARGUMENTS', 'Unknown service')
         await reloadBundles(payload.id)
@@ -784,12 +809,17 @@ export function createPensHost({
     for (const dir of scanDirs) {
       if (!fs.existsSync(dir)) continue
       try {
-        const w = fs.watch(dir, { recursive: true }, () => {
+        const w = fs.watch(dir, { recursive: true }, (_event, file) => {
           if (!running) return
+          changedDirs.add(file ? path.join(dir, file.split(path.sep)[0]) : null)
           if (watchTimer) clearTimeout(watchTimer)
           watchTimer = setTimeout(() => {
             watchTimer = null
-            if (running) void reloadBundles()
+            const changed = new Set(changedDirs)
+            changedDirs.clear()
+            if (running) void refreshSkills(changed).catch(() => {
+              scanErrors = [{ error: 'Bundle scan failed, check folder permissions' }]
+            })
           }, watchDebounceMs)
         })
         w.on('error', () => { /* ignore transient fs watch errors */ })

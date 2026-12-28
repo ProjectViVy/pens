@@ -40,7 +40,7 @@ async function packageDemo() {
     ignore: (filePath) => {
       const normalized = filePath.replace(/\\/g, '/');
       if (excluded.test(normalized)) return true;
-      if (/^\/(?:host|bundles|panel|apps\/accounts)(?:\/|$)/.test(normalized)) return false;
+      if (/^\/(?:host|bundles|panel|apps\/(?:accounts|skills))(?:\/|$)/.test(normalized)) return false;
       if (normalized.startsWith('/apps/stage-app/')) return false;
       if (normalized.startsWith('/apps/diva-vidol/')) return false;
       return !appFiles.has(normalized);

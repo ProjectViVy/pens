@@ -25,6 +25,11 @@ const artwork = (() => {
   const icons = {
     accounts: `<g transform="rotate(-43 50 50)" stroke="white" stroke-linecap="round" stroke-width="8" fill="none">
       <path d="M43 64a15.5 15.5 0 0 1-7 1.5H24a15.5 15.5 0 1 1 0-31h12a15.5 15.5 0 0 1 14 9M57 36a15.5 15.5 0 0 1 7-1.5h12a15.5 15.5 0 1 1 0 31H64a15.5 15.5 0 0 1-14-9M35 50h30"/></g>`,
+    skills: `<g stroke-linejoin="round" stroke-linecap="round">
+      <path d="M15 62L50 79 85 62M15 48L50 65 85 48" fill="none" stroke="white" stroke-width="6" opacity=".86"/>
+      <path d="M13 33Q12 31 16 29L47 14Q50 12 53 14L85 29Q89 31 85 34L53 50Q50 52 47 50Z" fill="white"/>
+      <path d="M70 49Q71 62 83 63Q71 65 70 77Q68 65 57 63Q68 62 70 49Z" fill="#ffe491" stroke="#7650d9" stroke-width="3"/>
+      </g>`,
     digitalhuman: `<g fill="url(#paint-porcelain)"><path d="M29 34l-5-15m47 15 5-15" stroke="#eff2ff" stroke-width="4"/>
       <circle cx="24" cy="17" r="4.8"/><circle cx="76" cy="17" r="4.8"/>
       <rect x="10" y="48" width="80" height="24" rx="9"/>

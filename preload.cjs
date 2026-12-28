@@ -1,4 +1,4 @@
-// Only the local panel can request account operations. No raw IPC or stored secrets.
+// Only the local panel can request account and skill operations. No raw IPC or stored secrets.
 const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('pens', {
@@ -11,6 +11,12 @@ contextBridge.exposeInMainWorld('pens', {
     return () => ipcRenderer.removeListener('pens:theme-change', receive)
   },
   accounts: (operation, id, form) => ipcRenderer.invoke('pens:accounts', operation, id, form),
+  skills: (operation, id) => ipcRenderer.invoke('pens:skills', operation, id),
+  onSkillsChanged(listener) {
+    const changed = () => listener()
+    ipcRenderer.on('pens:skills-changed', changed)
+    return () => ipcRenderer.removeListener('pens:skills-changed', changed)
+  },
   openStage: () => ipcRenderer.invoke('stage:open'),
   closeStage: () => ipcRenderer.invoke('stage:close'),
   openVidol: () => ipcRenderer.invoke('vidol:open'),

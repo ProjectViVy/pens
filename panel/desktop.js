@@ -4,6 +4,7 @@ const $ = selector => document.querySelector(selector)
 const { symbol, tile } = artwork
 const nativeApps = {
   accounts: {title:'账号连接', description:'Google · GitHub · 飞书', keywords:'谷歌 授权'},
+  skills: {title:'技能管理', description:'导入和管理外置技能', keywords:'skill 插拔 SKILL.md'},
   digitalhuman: {title:'数字人', description:'Live2D 舞台', open:'openStage', close:'closeStage'},
 }
 if (window.pens?.vidolAvailable) {
@@ -16,6 +17,7 @@ const running = new Set()
 const starting = new Set()
 let current = 1
 let active = null
+let unmount
 let toastTimeout
 let lastOpener = null
 
@@ -123,9 +125,15 @@ function renderRunning() {
   fillDates()
 }
 
-function home() {
+function clearPanel() {
+  unmount?.()
+  unmount = null
   // Removing the accounts panel stops polling and drops unsent credentials.
   $('#app-body').replaceChildren()
+}
+
+function home() {
+  clearPanel()
   active = null
   $('#app-view').hidden = $('#home-indicator').hidden = true
   $('#desktop').hidden = false
@@ -163,7 +171,8 @@ async function launch(id) {
       $('#toast').hidden = true
     } catch { return toast(title+' 启动失败，请检查应用配置') }
     finally { starting.delete(id) }
-  } else if (id === 'accounts' && id !== active) {
+  } else if (id !== active) {
+    clearPanel()
     active = id
     $('#edit-layout').hidden = true
     $('#desktop').hidden = true
@@ -171,7 +180,7 @@ async function launch(id) {
     $('#app-title').textContent = title
     const body = $('#app-body')
     body.dataset.app = id
-    mountAccounts(body)
+    unmount = id === 'skills' ? mountSkills(body) : mountAccounts(body)
     body.scrollTop = 0
     $('#return-home').focus()
     updateClock()

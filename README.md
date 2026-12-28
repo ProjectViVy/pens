@@ -13,7 +13,8 @@ host-specific entry points. Agents supply their own reasoning and perception.
 ## Project status
 
 The tablet desktop includes a connection manager for Google Workspace, Feishu
-and GitHub. The Live2D stage opens in its own window. DivaVidol appears
+and GitHub. Skill management imports external SKILL.md folders or pure
+skill bundles and toggles them live for connected agents. The Live2D stage opens in its own window. DivaVidol appears
 when its dependencies and scene assets are available. Two editable pages
 offer six widgets for time, focus, notes, calendar, tasks and photos.
 
@@ -25,8 +26,9 @@ offer six widgets for time, focus, notes, calendar, tasks and photos.
 
 - `index.html`, `panel/`, `main.cjs`, `package-win.cjs`, `package.json` — the
   local launcher, assets, Electron runner and packager.
-- `preload.cjs` — IPC bridge for stage windows and account operations.
-- `apps/accounts/`, `accounts.cjs` — account UI and the desktop Host adapter.
+- `preload.cjs` — IPC bridge for stage windows, accounts and skill management.
+- `apps/accounts/`, `accounts.cjs` — account UI and the shared desktop Host adapter.
+- `apps/skills/`, `host/skill-manager.mjs` — local skill controls and bundle management.
 - `app-window.cjs` — the shared child-window behaviour: own session partition,
   own renderer, `sandbox`, no preload, navigation confined to the app's origin.
 - `stage-session.cjs`, `stage-window.cjs` — the Live2D stage: process launcher

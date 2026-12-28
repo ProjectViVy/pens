@@ -9,9 +9,10 @@ serve the standalone Electron window and the PENS tab in DIVA.
 | `panel/desktop.js`, `panel/apps.js` | Page navigation, application sessions, widget interactions and local storage. |
 | `panel/widgets.js`, `panel/widgets.css`, `panel/layout.js` | Desktop editing, widget data, per-page storage and grid placement. |
 | `panel/tablet.css`, `panel/apps.css`, `panel/tiles.css`, `panel/artwork.js` | Layout, appearance tokens, local SVG symbols and icons. |
+| `apps/skills/`, `host/skill-manager.mjs` | External skill packs, read-only app skills and live Host checks. |
 | `apps/accounts/` | Connection status, setup and verification for Google, Feishu and GitHub. |
 | `main.cjs` | Electron 45.4.1 window, 1280×900 (min 480×420); `contextIsolation` and `sandbox` on, Node integration off, popups and navigation denied, F11 toggles fullscreen, no application menu. Registers the application IPC. |
-| `preload.cjs` | Exposes account operations and open/close commands for the two stage windows. |
+| `preload.cjs` | Exposes account and skill operations and open/close commands for the two stage windows. |
 | `app-window.cjs` | Shared child-window behaviour: own session partition, own renderer, sandbox, no preload, app-origin navigation only, `backgroundThrottling` off, fixed title. |
 | `stage-session.cjs` | Starts `apps/stage-app/server.mjs` as its own process on a free loopback port with a per-session token. |
 | `stage-window.cjs` | Registers the 数字人 window on top of `app-window.cjs`. |
@@ -62,7 +63,7 @@ to remove an item from the page and 添加 to insert widgets or app icons.
 current draft to the responsive layout. The dock and library stay fixed.
 
 - The dock, library, app shortcuts and search share one list of native
-  apps. 账号连接 opens in the panel. The six widgets open dialogs on the
+  apps. 账号连接 and 技能管理 open in the panel. The six widgets open dialogs on the
   current page. They never create entries in search or the task switcher.
 - 数字人 and DivaVidol open in separate windows. DivaVidol appears only
   when Next and its public scene resources are present.
@@ -76,6 +77,16 @@ current draft to the responsive layout. The dock and library stay fixed.
 - **No network in the panel:** no `fetch`, `XMLHttpRequest`, WebSocket, or
   external URL in `index.html`. The applications have their own clients; that
   code never loads in the panel's window.
+
+## Skill management
+
+Choose 导入文件夹 to copy a trusted folder containing SKILL.md or a pure
+PENS skill bundle. Use 打开文件夹 to edit the installed copy. The switch
+moves the pack between `bundles` and `disabled-skills` in PENS_HOME.
+Removal requires confirmation and moves the pack to `removed-skills`.
+Reimport the archived manifest folder to restore it. App-provided skills
+are read-only. The panel renders the Host's skill text as plain text and
+refreshes on MSP manifest changes. No source paths are accepted over IPC.
 
 ## Run
 

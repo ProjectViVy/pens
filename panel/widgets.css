@@ -111,6 +111,11 @@
   .board-grid { width:91%; gap:clamp(6px,1.8dvh,16px) 1.6vw }
   .slot .app { --tile:min(88cqw,68cqh,95px); --caption:clamp(12px,min(19cqw,15cqh),20px) }
 }
+@media(max-height:500px) {
+  .library,#app-list { gap:6px }
+  #desktop #app-list .app { padding-block:5px; font-size:15px }
+  #app-list small { margin-top:0 }
+}
 @media(max-height:600px) {
   .board-grid { width:91%; gap:6px 1.4vw }
   .slot .app { --tile:min(72cqw,62cqh); --caption:11px }
