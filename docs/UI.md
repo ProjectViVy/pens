@@ -1,27 +1,45 @@
 # The PENS panel
 
-The human-facing surface: an Apple-like launcher with a right-hand activity
-panel. One self-contained HTML file plus a minimal Electron runner. Since
-D-009 these files live at the repository root; since D-010 the 数字人 page opens
-its applications in their own windows; the product is PENS (the DIVA-OLV rename
-of D-011 was reverted by D-017).
+PENS opens on the middle page of a tablet desktop. The same local files
+serve the standalone Electron window and the PENS tab in DIVA.
 
 | File | Role |
 | --- | --- |
-| `index.html` | The whole UI: inline CSS and one inline script. No external requests of its own. |
+| `index.html` | Status bar, three desktop pages, dock, app frame, search and task switcher. |
+| `panel/desktop.js`, `panel/apps.js` | Page navigation, application sessions, shared widgets and local tools. |
+| `panel/tablet.css`, `panel/apps.css`, `panel/tiles.css`, `panel/artwork.js` | Layout, appearance tokens, local SVG symbols and icons. |
+| `apps/accounts/` | Connection status, setup and verification for Google, Feishu and GitHub. |
 | `main.cjs` | Electron 45.4.1 window, 1280×900 (min 480×420); `contextIsolation` and `sandbox` on, Node integration off, popups and navigation denied, F11 toggles fullscreen, no application menu. Registers the application IPC. |
-| `preload.cjs` | The only bridge: `openStage` / `closeStage` / `openVidol` / `closeVidol`, nothing else. |
+| `preload.cjs` | Exposes account operations and open/close commands for the two stage windows. |
 | `app-window.cjs` | Shared child-window behaviour: own session partition, own renderer, sandbox, no preload, app-origin navigation only, `backgroundThrottling` off, fixed title. |
 | `stage-session.cjs` | Starts `apps/stage-app/server.mjs` as its own process on a free loopback port with a per-session token. |
 | `stage-window.cjs` | Registers the 数字人 window on top of `app-window.cjs`. |
 | `vidol-session.cjs` | Starts DivaVidol (`next dev` in `apps/diva-vidol`, the VRM stage fork) on a free loopback port; explicit error if dependencies are missing. |
 | `vidol-window.cjs` | Registers the DivaVidol window. `package-win.cjs` is the `@electron/packager` build for Windows x64: `dist/PENS-win32-x64/` plus a zip. Models, Cubism Core, `node_modules` and `.next` are excluded. |
 
-## What the UI contains
+## Tablet design
 
-Three pages (常用 / 数字人 / 生产力) and fourteen entries: notes, calendar,
-photos, clock, digital human, DivaVidol, files, reminders, focus, calculator,
-drawing board, reading, contacts, settings.
+- **User direction** — A classic tablet layout, using the second reference for
+  the large clock on the left, widgets above the apps on the right and a split
+  dock. Preserve the open space around the clock.
+- **Implementation choice** — Keep the PENS wordmark at the top left. Use
+  `panel/glass.svg` as a full-bleed wallpaper, `panel/lake.png` for the notebook
+  and clock, and `panel/sunrise.svg` for the empty album. The album switches
+  to the latest locally imported photo for this session.
+- **Implementation choice** — On 常用, place the focus and note widgets above
+  six apps. Put the calendar and quick actions on 今日 to the left and all
+  15 apps on 全部应用 to the right. In portrait, center the clock above the
+  widgets. Keep the dock and page control accessible on all three pages.
+- **Implementation choice** — Use the light clock typeface in `--time-font`,
+  `--glass` for widgets and `--surface` for app panels. Use `--ink` and
+  `--muted` inside panels and shadowed white labels over the wallpaper.
+  Respect reduced motion and preserve keyboard focus when returning home.
+
+## Operations
+
+Swipe, drag or use the left and right arrows to change pages. Ctrl+K searches
+the apps. Escape returns to the previous desktop page. The top-right
+overlapping windows button opens the task switcher.
 
 - **Implemented:** notes (autosaved), calendar, reminders, contacts, files,
   photos, drawing board, clock, calculator, reading, focus timer, settings
@@ -32,7 +50,7 @@ drawing board, reading, contacts, settings.
 - **Removed placeholders:** 语音伙伴, 小游戏 and 数独 are gone rather than
   hidden, and so is the 游戏 page they lived on.
 - **Persistence:** only `pens-notes`, `pens-tasks`, `pens-contacts` and
-  `pens-sidebar` are written to `localStorage`. Photo and file lists live in
+  `pens-appearance` are written to `localStorage`. Photo and file lists live in
   memory for the current session only. (Storage keys keep their original names;
   renaming them would drop existing notes.)
 - **No network in the panel:** no `fetch`, `XMLHttpRequest`, WebSocket, or
@@ -53,20 +71,19 @@ needs `--user-data-dir=<writable path>`.
 DivaVidol needs its own dependencies once:
 `cd apps/diva-vidol && npm install --legacy-peer-deps`.
 
-## The 数字人 page
+## Stage applications
 
 Both entries work the same way: start a process, then open a window on it.
 
 - **数字人** — `stage-session.cjs` starts the stage process, then a window titled
   数字人 loads `http://127.0.0.1:<port>/`.
 - **DivaVidol** — `vidol-session.cjs` runs `next dev` in `apps/diva-vidol` (3D classroom + VRM character)
-  (first launch compiles, so it takes a while; the panel toasts before and
-  after), then a window titled DivaVidol loads it.
+  (the first launch compiles the app), then a window titled DivaVidol loads it.
 - Both windows are independent of the panel: separate renderer, separate
   session partition, no Node, no preload, throttling off. Measured with the
   smoke test for the stage: 61 fps while the panel is visible and 61 fps while
   it is hidden.
-- **停止** in the panel's 正在运行 list closes the matching window. Quitting the
+- The close action in the task switcher closes the matching window. Quitting the
   panel stops the processes it started.
 - Missing model or Cubism Core is shown by the stage page itself, not by the
   panel. Both assets are local-only and gitignored.
@@ -81,9 +98,9 @@ writable `%APPDATA%` needs `--user-data-dir`):
 npx electron --no-sandbox --user-data-dir=<writable dir> tools/smoke
 ```
 
-It clicks the 数字人 tile, asserts a second window with title 数字人, that its
-renderer has no `require`/`process`, that a canvas exists, measures frames with
-the panel visible and hidden, then clicks 停止 and asserts the window is gone.
+It clicks the 数字人 tile, checks the new window, records the renderer and
+canvas state, measures frames with the panel visible and hidden, then closes
+the stage via the task switcher and checks that the window is gone.
 It writes `smoke.log` and two PNGs to `$PENS_SMOKE_OUT`.
 
 ## Provenance
@@ -110,15 +127,6 @@ by D-009 without content changes.
 
 ## Boundaries
 
-This is a UI with two wired applications, not a PENS runtime.
-
-- No PENS runtime, manifest, package identity, permissions, lifecycle, or
-  agent-facing contract exists here, so nothing here is packaged as a PEN.
-- The only wiring to an application is the window launcher: no wake-up
-  pipeline, no voice input, and no agent control of either application from
-  the panel.
-- The Electron wrapper only runs the UI. It is not the desktop-shell decision
-  described in [D-001](DECISIONS.md) and D-005; the shell choice is still
-  unratified.
-- The settings screen shows "关于 PENS 1.0" while `package.json` says
-  `0.2.0`.
+The account panel calls the desktop bridge. The Host and provider processes
+own verification and credentials. Leaving this app discards the form and
+detaches its status view. Stage applications run in separate renderers.

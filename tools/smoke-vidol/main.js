@@ -87,7 +87,7 @@ app.whenReady().then(async () => {
   say('body=' + report.bodySample)
 
   report.url = window.webContents.getURL()
-  report.size = await window.webContents.executeJavaScript('${innerWidth}x${innerHeight}' + '').catch(() => null)
+  report.size = await window.webContents.executeJavaScript('innerWidth + "x" + innerHeight')
   say('url=' + report.url + ' size=' + JSON.stringify(report.size))
   // 舞台要等 WebGL 与模型加载：等 canvas 出现、场景清单出来，再等两秒出画面。
   await waitFor(
@@ -104,6 +104,7 @@ app.whenReady().then(async () => {
   )
   say('canvases=' + report.canvases + ' scenes=' + report.scenes)
   report.shot = await capture(window, 'vidol.png')
+  await panel.webContents.executeJavaScript("document.querySelector('#switch-launch').click()")
   report.runList = await panel.webContents.executeJavaScript(
     `document.querySelector('#run-list') ? document.querySelector('#run-list').innerText : null`
   )
@@ -112,6 +113,7 @@ app.whenReady().then(async () => {
   await wait(1500)
   report.windowsAfterStop = BrowserWindow.getAllWindows().length
   report.vidolWindowAfterStop = BrowserWindow.getAllWindows().some((w) => !w.isDestroyed() && w.getTitle() === 'DivaVidol')
+  if (report.vidolWindowAfterStop) throw new Error('从切换器关闭后 DivaVidol 仍在运行')
 
   report.ok = true
   say('report=' + JSON.stringify(report))

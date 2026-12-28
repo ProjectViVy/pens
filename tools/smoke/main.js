@@ -4,7 +4,7 @@
 //
 //   electron tools/smoke --no-sandbox
 //
-// 只做读数与断言，不截图（截图由 headless Chrome 对页面单独做）。
+// 保存面板和子窗口截图，核对切换器能关闭独立窗口。
 const { app, BrowserWindow } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -58,7 +58,7 @@ app.whenReady().then(async () => {
   const tiles = await panel.webContents.executeJavaScript(`
     (() => {
       const ids = [...document.querySelectorAll('[data-open]')].map((el) => el.dataset.open)
-      const pages = [...document.querySelectorAll('.page-tab, [data-page]')].map((el) => el.textContent.trim())
+      const pages = [...document.querySelectorAll('#pages-nav button')].map((el) => el.ariaLabel)
       return { ids, placeholderText: document.body.innerText.includes('准备中'), pages }
     })()
   `)
@@ -94,6 +94,7 @@ app.whenReady().then(async () => {
   report.stageCanvasesAfter = await stage.webContents.executeJavaScript(
     `JSON.stringify([...document.querySelectorAll('canvas')].map((c) => ({ w: c.width, h: c.height })))`
   )
+  await panel.webContents.executeJavaScript("document.querySelector('#switch-launch').click()")
   report.runList = await panel.webContents.executeJavaScript(
     `document.querySelector('#run-list') ? document.querySelector('#run-list').innerText : null`
   )
@@ -123,6 +124,7 @@ app.whenReady().then(async () => {
   await wait(1500)
   report.windowsAfterStop = BrowserWindow.getAllWindows().length
   report.stageWindowAfterStop = BrowserWindow.getAllWindows().some((w) => !w.isDestroyed() && w.getTitle() === '数字人')
+  if (report.stageWindowAfterStop) throw new Error('从切换器关闭后数字人仍在运行')
 
   report.ok = true
   say('report=' + JSON.stringify(report))

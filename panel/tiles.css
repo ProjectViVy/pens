@@ -1,0 +1,33 @@
+.tile {
+  display:grid; place-items:center; width:var(--tile); height:var(--tile); position:relative;
+  border-radius:26%; overflow:hidden; flex:none; isolation:isolate;
+  background:linear-gradient(150deg,#fff,#e6ebf4);
+  box-shadow:0 calc(.07 * var(--tile)) calc(.14 * var(--tile)) #02133536,0 1px 2px #15365936;
+  transition:transform .2s var(--ease);
+}
+.tile::after {
+  position:absolute; content:""; inset:0; border-radius:inherit;
+  box-shadow:inset 0 1.5px 1px #ffffffa1,inset 0 0 calc(.08 * var(--tile)) #ffffff52,inset 0 -1.5px 2px #1a265127;
+}
+.tile svg { width:100%; height:100%; grid-area:1/1; filter:drop-shadow(0 calc(.022 * var(--tile)) calc(.022 * var(--tile)) #00205855) }
+.tile-accounts { background:linear-gradient(145deg,#66fae5,#00b9be 50%,#0096b0 86%) }
+.tile-digitalhuman { background:linear-gradient(145deg,#a7ccff,#698bf9 60%,#4956e4) }
+.tile-vidol { background:linear-gradient(155deg,#ffafd6,#dd62e9 30%,#7826e6 62%,#9d8eff) }
+.tile-settings { background:linear-gradient(155deg,#dbeaf6,#80a1c1 50%,#7691ad 82%,#c9d6e6) }
+.tile-settings svg { filter:drop-shadow(0 calc(.038 * var(--tile)) calc(.045 * var(--tile)) #162b46ab) }
+.tile-calculator,.tile-clock { background:linear-gradient(155deg,#63697b,#2e3342 54%,#151b27) }
+.tile-draw { background:linear-gradient(155deg,white,#dce6f5) }
+.tile-files { background:linear-gradient(160deg,#28d0ff,#007aff 50%,#0055dc) }
+.tile-contacts { background:linear-gradient(145deg,#35ebe3,#00acb8 60%,#008b91) }
+.tile-focus { background:linear-gradient(145deg,#ae9eff,#714dfc 52%,#532cd9) }
+.tile-reading { background:linear-gradient(135deg,#ffbf30,#ff8300 48%,#ff5a00) }
+.tile-photos,.tile-reminders { background:linear-gradient(#fff,#eaeef7) }
+:is(.tile-notes,.tile-calendar,.tile-reminders,.tile-photos) svg { filter:none }
+[data-day] {
+  position:absolute; bottom:6%; color:#303449; font-size:calc(.58 * var(--tile)); font-weight:500;
+  line-height:1.1; text-shadow:none; letter-spacing:-.045em; font-family:"Segoe UI",sans-serif;
+}
+.hand { transform-origin:50% 50% }
+.hours { transform:rotate(var(--hours)) }
+.minutes { transform:rotate(var(--minutes)) }
+.seconds { transform:rotate(var(--seconds)) }

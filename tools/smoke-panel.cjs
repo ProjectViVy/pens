@@ -80,6 +80,7 @@ app.whenReady().then(async () => {
     `JSON.stringify([...document.querySelectorAll('canvas')].map(c => ({ w: c.width, h: c.height })))`
   )
   log('stage canvases:', canvas)
+  await panel.webContents.executeJavaScript("document.querySelector('#switch-launch').click()")
   log('panel running list:', JSON.stringify(await panel.webContents.executeJavaScript(
     `document.querySelector('#run-list') ? document.querySelector('#run-list').innerText : null`
   )))

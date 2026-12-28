@@ -12,10 +12,8 @@ host-specific entry points. Agents supply their own reasoning and perception.
 
 ## Project status
 
-**Decisions, repository bootstrap, the panel source, and two applications wired
-to it.** The 数字人 page opens both applications in their own windows: the Live2D
-stage and DivaVidol. Bundle conversion and installation, MSP lifecycle
-management, and harness integration await implementation and verification.
+The tablet desktop includes a connection manager for Google Workspace, Feishu
+and GitHub. The Live2D stage and DivaVidol open in their own windows.
 
 - [Design decisions and open questions](docs/DECISIONS.md)
 - [Historical research and source provenance](docs/REFERENCES.md)
@@ -23,10 +21,10 @@ management, and harness integration await implementation and verification.
 
 ## Layout
 
-- `index.html`, `main.cjs`, `package-win.cjs`, `package.json` — the PENS
-  panel, at the repository root since [D-009](docs/DECISIONS.md). One
-  self-contained HTML launcher plus a minimal Electron runner.
-- `preload.cjs` — the whole renderer bridge: four IPC calls, nothing else.
+- `index.html`, `panel/`, `main.cjs`, `package-win.cjs`, `package.json` — the
+  local launcher, assets, Electron runner and packager.
+- `preload.cjs` — IPC bridge for stage windows and account operations.
+- `apps/accounts/`, `accounts.cjs` — account UI and the desktop Host adapter.
 - `app-window.cjs` — the shared child-window behaviour: own session partition,
   own renderer, `sandbox`, no preload, navigation confined to the app's origin.
 - `stage-session.cjs`, `stage-window.cjs` — the Live2D stage: process launcher
@@ -47,9 +45,7 @@ npm start            # electron .
 npm run package:win  # writes dist/PENS-win32-x64/ and a zip
 ```
 
-The panel is UI only: no PENS runtime, no PEN package, and no agent integration.
-The Electron runner exists to run the current UI; it does not settle the
-desktop-shell question.
+Start with `npm start -- --accounts` to enter the account manager directly.
 
 Two environment notes for a first run:
 
