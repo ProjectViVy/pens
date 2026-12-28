@@ -2,28 +2,25 @@
 
 const $ = selector => document.querySelector(selector)
 const { symbol, tile } = artwork
-const favorites = ['accounts','digitalhuman','settings','calculator','draw','photos']
-const dock = [['notes','calendar','reminders'],['contacts','clock','focus']]
-const titles = {
-  accounts:'账号连接', digitalhuman:'数字人', settings:'设置', calculator:'计算器',
-  draw:'画板', notes:'笔记', calendar:'日历', photos:'相册', reminders:'提醒事项',
-  contacts:'通讯录', clock:'时钟', focus:'专注',
+const nativeApps = {
+  accounts: {title:'账号连接', description:'Google · GitHub · 飞书', keywords:'谷歌 授权'},
+  digitalhuman: {title:'数字人', description:'Live2D 舞台', open:'openStage', close:'closeStage'},
 }
-if (window.pens?.vidolAvailable) titles.vidol = 'DivaVidol'
-const keywords = { accounts:'google github 飞书 谷歌 授权', digitalhuman:'live2d', vidol:'divavidol vrm', notes:'随手记' }
-const ids = Object.keys(titles)
+if (window.pens?.vidolAvailable) {
+  nativeApps.vidol = {title:'DivaVidol', description:'VRM 舞台', open:'openVidol', close:'closeVidol'}
+}
+const ids = Object.keys(nativeApps)
 const pages = [$('#today-page'), $('#main-page'), $('#library-page')]
 const viewport = $('#pages')
 const running = new Set()
 const starting = new Set()
-const sessions = new Map()
 let current = 1
 let active = null
 let toastTimeout
 let lastOpener = null
 
 function appButton(id) {
-  return `<button class="app" data-open="${id}" aria-label="打开${titles[id]}">${tile(id)}<span class="app-label">${titles[id]}</span></button>`
+  return `<button class="app" data-open="${id}" aria-label="打开${nativeApps[id].title}">${tile(id)}<span class="app-label">${nativeApps[id].title}</span></button>`
 }
 
 function toast(text) {
@@ -36,6 +33,7 @@ function toast(text) {
 
 function selectPage(index) {
   current = index
+  $('#dock').hidden = index===2
   $('#edit-layout').hidden = active !== null || index===2
   pages.forEach((page,i) => {
     page.inert = i !== index
@@ -50,8 +48,10 @@ function goPage(index, animate = true) {
 }
 function setupHome() {
   document.querySelectorAll('[data-symbol]').forEach(el => { el.innerHTML = symbol(el.dataset.symbol) })
-  $('.library').innerHTML = ids.map(appButton).join('')
-  $('#dock').innerHTML = dock.map(group => `<div>${group.map(appButton).join('')}</div>`).join('')
+  $('#dock').innerHTML = '<div>'+ids.map(appButton).join('')+'</div>'
+  $('#app-list').innerHTML = ids.map(id=>`<button class="app" data-open="${id}">
+    ${tile(id)}<span>${nativeApps[id].title}<small>${nativeApps[id].description}</small></span>${symbol('next')}
+  </button>`).join('')
   setupWidgets()
   $('#pages-nav').innerHTML = pages.map(p => `<button aria-label="${p.ariaLabel}" title="${p.ariaLabel}"></button>`).join('')
   Array.from($('#pages-nav').children).forEach((b,i) => { b.onclick = () => goPage(i) })
@@ -117,28 +117,16 @@ function renderRunning() {
   const items = [...running].reverse()
   $('#run-list').innerHTML = items.length ? items.map(id => `
     <div class="run-row">
-      <button data-open="${id}" class="run-open">${tile(id)}${titles[id]}</button>
-      <button data-stop="${id}" class="icon-button" aria-label="关闭${titles[id]}">${symbol('close')}</button>
+      <button data-open="${id}" class="run-open">${tile(id)}${nativeApps[id].title}</button>
+      <button data-stop="${id}" class="icon-button" aria-label="关闭${nativeApps[id].title}">${symbol('close')}</button>
     </div>`).join('') : '<p class="empty">暂无打开的应用</p>'
   fillDates()
 }
 
-function leaveApp() {
-  if (!active) return
-  const body = $('#app-body')
-  // Preserve live controls and canvases. Account views must release their polling
-  // and any unsent credentials as soon as the user leaves.
-  if (active !== 'accounts' && active !== 'settings' && active !== 'calendar') {
-    const fragment = document.createDocumentFragment()
-    fragment.append(...body.childNodes)
-    sessions.set(active, fragment)
-  }
-  body.replaceChildren()
-  active = null
-}
-
 function home() {
-  leaveApp()
+  // Removing the accounts panel stops polling and drops unsent credentials.
+  $('#app-body').replaceChildren()
+  active = null
   $('#app-view').hidden = $('#home-indicator').hidden = true
   $('#desktop').hidden = false
   goPage(current,false)
@@ -148,15 +136,14 @@ function home() {
 }
 
 async function stop(id) {
-  const method = {digitalhuman:'closeStage',vidol:'closeVidol'}[id]
+  if (!running.has(id)) return
+  const {close:method,title} = nativeApps[id]
   if (method) {
     try { await window.pens[method]() }
-    catch { toast('无法关闭'+titles[id]); return }
+    catch { toast('无法关闭'+title); return }
   }
   if (active === id) home()
   running.delete(id)
-  sessions.delete(id)
-  if (id === 'focus') resetFocus()
   if ($('#switch-dialog').open) {
     renderRunning()
     $('#switch-dialog [data-dismiss]').focus()
@@ -164,34 +151,29 @@ async function stop(id) {
 }
 
 async function launch(id) {
-  if (!Object.hasOwn(titles,id) || starting.has(id)) return
-  const method = {digitalhuman:'openStage',vidol:'openVidol'}[id]
+  if (!Object.hasOwn(nativeApps,id) || starting.has(id)) return
+  const {open:method,title} = nativeApps[id]
   if (method) {
-    if (!window.pens?.[method]) return toast('请在 PENS 桌面客户端打开'+titles[id])
+    if (!window.pens?.[method]) return toast('请在 PENS 桌面客户端打开'+title)
     starting.add(id)
-    toast(titles[id]+' 正在启动…')
+    toast(title+' 正在启动…')
     try {
       const result = await window.pens[method]()
-      if (!result?.ok) return toast(titles[id]+' 启动失败 · '+(result?.error || '请检查应用配置'))
+      if (!result?.ok) return toast(title+' 启动失败 · '+(result?.error || '请检查应用配置'))
       $('#toast').hidden = true
-    } catch { return toast(titles[id]+' 启动失败，请检查应用配置') }
+    } catch { return toast(title+' 启动失败，请检查应用配置') }
     finally { starting.delete(id) }
-  } else if (id !== active) {
-    leaveApp()
+  } else if (id === 'accounts' && id !== active) {
     active = id
     $('#edit-layout').hidden = true
     $('#desktop').hidden = true
     $('#app-view').hidden = $('#home-indicator').hidden = false
-    $('#app-title').textContent = titles[id]
+    $('#app-title').textContent = title
     const body = $('#app-body')
     body.dataset.app = id
-    if (sessions.has(id)) body.append(sessions.get(id))
-    else renderApp(id,body)
+    mountAccounts(body)
     body.scrollTop = 0
-    const editor = $('#note-editor')
-    if (editor && !sessions.has(id)) editor.setSelectionRange(editor.value.length,editor.value.length)
-    if (editor) editor.focus()
-    else $('#return-home').focus()
+    $('#return-home').focus()
     updateClock()
   }
   running.delete(id)
@@ -204,7 +186,6 @@ function fillDates() {
   const day = now.toLocaleDateString('zh-CN',{month:'long',day:'numeric'})
   const week = now.toLocaleDateString('zh-CN',{weekday:'long'})
   document.querySelectorAll('.full-date').forEach(el => { el.textContent = day+'   '+week })
-  $('#date-shortcut').textContent = day+' · '+week
 }
 let today
 function updateClock() {
@@ -223,7 +204,7 @@ function updateClock() {
   css.setProperty('--hours', (30*t.getHours()+minute/2)+'deg')
   css.setProperty('--minutes', 6*minute+'deg')
   css.setProperty('--seconds', 6*t.getSeconds()+'deg')
-  if (active === 'clock') {
+  if ($('#live-clock')) {
     $('#live-clock').textContent = t.toLocaleTimeString('zh-CN',{hourCycle:'h23'})
     $('#live-date').textContent = t.toLocaleDateString('zh-CN',{dateStyle:'full'})
   }
@@ -231,7 +212,10 @@ function updateClock() {
 }
 function search() {
   const value = $('#search-input').value.trim().toLowerCase()
-  const result = ids.filter(id => [titles[id],id,keywords[id]||''].some(s => s.toLowerCase().includes(value)))
+  const result = ids.filter(id => {
+    const {title,description,keywords=''} = nativeApps[id]
+    return [id,title,description,keywords].some(s => s.toLowerCase().includes(value))
+  })
   $('#search-results').innerHTML = result.map(appButton).join('')
   $('#search-empty').hidden = result.length > 0
   fillDates()
@@ -250,7 +234,11 @@ $('#close-app').onclick = () => stop(active)
 $('#search-launch').onclick = openSearch
 $('#search-input').oninput = search
 $('#search-input').onkeydown = e => {
-  if (e.key === 'Enter' && !e.isComposing) $('#search-results .app')?.click()
+  if (e.key === 'Enter' && !e.isComposing) {
+    // Do not let Enter activate the newly focused return button too.
+    e.preventDefault()
+    $('#search-results .app')?.click()
+  }
   if (e.key === 'Escape' && !e.isComposing) {
     e.preventDefault()
     e.stopPropagation()
@@ -269,10 +257,8 @@ document.addEventListener('click', e => {
   }
   if (button.hasAttribute('data-dismiss')) return button.closest('dialog').close()
   if (button.dataset.stop) return stop(button.dataset.stop)
-  if (button.hasAttribute('data-timer-toggle')) {
-    running.add('focus')
-    return toggleFocus()
-  }
+  if (button.hasAttribute('data-timer-toggle')) return toggleFocus()
+  if (button.dataset.detail) return openDetail(button.dataset.detail)
   if (!button.dataset.open) return
   if (!active) lastOpener = button
   button.closest('dialog')?.close()

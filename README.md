@@ -13,7 +13,9 @@ host-specific entry points. Agents supply their own reasoning and perception.
 ## Project status
 
 The tablet desktop includes a connection manager for Google Workspace, Feishu
-and GitHub. The Live2D stage and DivaVidol open in their own windows.
+and GitHub. The Live2D stage opens in its own window. DivaVidol appears
+when its dependencies and scene assets are available. Two editable pages
+offer six widgets for time, focus, notes, calendar, tasks and photos.
 
 - [Design decisions and open questions](docs/DECISIONS.md)
 - [Historical research and source provenance](docs/REFERENCES.md)

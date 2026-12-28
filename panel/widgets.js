@@ -17,12 +17,11 @@ let gesture = null
 function defaultWidgets(page) {
   const compact = portrait.matches
   const boxes = page.id==='today-page' ? [
-    ['photo',0,0,5,4], ['todo',0,4,5,4], ['focus',5,0,3,2],
-    ['app-accounts',8,0,2,2], ['app-settings',10,0,2,2], ['month',5,2,7,6],
+    ['photo',0,1,5,3], ['todo',0,4,5,3], ['month',5,1,7,6],
+  ] : compact ? [
+    ['time',0,0,12,3], ['focus',0,3,5,4], ['note',5,3,7,4],
   ] : [
-    ...(compact ? [['time',0,0,12,2],['focus',0,2,5,2],['note',5,2,7,2]]
-      : [['time',0,1,3,3],['focus',3,1,3,3],['note',6,1,6,3]]),
-    ...favorites.map((id,i)=>['app-'+id,compact?1+4*(i%3):6+2*(i%3),4+2*Math.floor(i/3),2,2]),
+    ['time',0,2,4,4], ['focus',4,2,3,4], ['note',7,2,5,4],
   ]
   return boxes.map(([id,x,y,w,h])=>({id,x,y,w,h}))
 }
@@ -31,25 +30,25 @@ function widgetView(id) {
   if (id.startsWith('app-')) return appButton(id.slice(4))
   switch (id) {
     case 'time': return `<div class="hero-time">
-      <button data-open="clock" aria-label="查看时钟"><time class="hour-minute"></time></button>
-      <button data-open="calendar" aria-label="查看日历"><time class="full-date"></time></button>
+      <button data-detail="time" aria-label="查看时钟"><time class="hour-minute"></time></button>
+      <button data-detail="month" aria-label="查看日历"><time class="full-date"></time></button>
     </div>`
     case 'focus': return `<div class="widget focus-widget">
-      <button data-open="focus" aria-label="打开专注">
+      <button data-detail="focus" aria-label="打开专注">
         <span class="widget-title"><span data-symbol="moon">${symbol('moon')}</span>专注</span>
         <time data-countdown></time>
       </button>
       <button class="play" data-timer-toggle aria-label="开始专注"></button>
     </div>`
-    case 'note': return `<button class="widget note-widget" data-open="notes" aria-label="打开随手记">
+    case 'note': return `<button class="widget note-widget" data-detail="note" aria-label="打开随手记">
       <span class="widget-title"><span data-symbol="note">${symbol('note')}</span>随手记</span>
       <span class="note-preview"></span><span data-symbol="pen">${symbol('pen')}</span><span class="note-cover"></span>
     </button>`
-    case 'month': return '<button class="widget mini-month" data-open="calendar" aria-label="打开本月日历"></button>'
-    case 'todo': return `<button class="widget todo-widget" data-open="reminders">
+    case 'month': return '<button class="widget mini-month" data-detail="month" aria-label="打开本月日历"></button>'
+    case 'todo': return `<button class="widget todo-widget" data-detail="todo">
       <span class="widget-title">${tile('reminders')}提醒事项 <b></b></span>
       <span class="pending"></span></button>`
-    case 'photo': return `<button class="widget album" data-open="photos">
+    case 'photo': return `<button class="widget album" data-detail="photo">
       <span>${symbol('photo')}相册</span></button>`
   }
 }
@@ -183,12 +182,17 @@ function setupWidgets() {
   for (const [id,def] of Object.entries(cards)) catalog[id]={...def,max:[12,8]}
   for (const id of ids) {
     const size=[2,2]
-    catalog['app-'+id]={title:titles[id],icon:id,min:size,max:size,size}
+    catalog['app-'+id]={title:nativeApps[id].title,icon:id,min:size,max:size,size}
   }
   for (const page of pages.slice(0,2)) {
     const key='layout-v1-'+page.id
     let saved=loadValue(key,null)
-    if (Array.isArray(saved) && !titles.vidol) saved=saved.filter(item=>item?.id!=='app-vidol')
+    // Older layouts can contain retired local tools. Preserve the other
+    // positions, including intentionally empty pages, without writing on load.
+    if (Array.isArray(saved) && saved.length) {
+      saved=saved.filter(item=>!String(item?.id).startsWith('app-') || Object.hasOwn(catalog,item.id))
+      if (!saved.length) saved=null
+    }
     const grid=page.querySelector('.board-grid')
     const board={page,key,grid,items:layoutGrid.validate(saved,catalog)?saved:null}
     boards.set(page,board)

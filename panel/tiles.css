@@ -13,11 +13,7 @@
 .tile-accounts { background:linear-gradient(145deg,#66fae5,#00b9be 50%,#0096b0 86%) }
 .tile-digitalhuman { background:linear-gradient(145deg,#a7ccff,#698bf9 60%,#4956e4) }
 .tile-vidol { background:linear-gradient(155deg,#ffafd6,#dd62e9 30%,#7826e6 62%,#9d8eff) }
-.tile-settings { background:linear-gradient(155deg,#dbeaf6,#80a1c1 50%,#7691ad 82%,#c9d6e6) }
-.tile-settings svg { filter:drop-shadow(0 calc(.038 * var(--tile)) calc(.045 * var(--tile)) #162b46ab) }
-.tile-calculator,.tile-clock { background:linear-gradient(155deg,#63697b,#2e3342 54%,#151b27) }
-.tile-draw { background:linear-gradient(155deg,white,#dce6f5) }
-.tile-contacts { background:linear-gradient(145deg,#35ebe3,#00acb8 60%,#008b91) }
+.tile-clock { background:linear-gradient(155deg,#63697b,#2e3342 54%,#151b27) }
 .tile-focus { background:linear-gradient(145deg,#ae9eff,#714dfc 52%,#532cd9) }
 .tile-photos,.tile-reminders { background:linear-gradient(#fff,#eaeef7) }
 :is(.tile-notes,.tile-calendar,.tile-reminders,.tile-photos) svg { filter:none }

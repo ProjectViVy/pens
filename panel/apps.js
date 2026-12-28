@@ -16,7 +16,7 @@ function save(key,value) {
 
 let notes = loadValue('notes','')
 function previewNotes() {
-  document.querySelectorAll('.note-preview').forEach(el => { el.textContent = notes.trim() || '轻点开始记录' })
+  document.querySelectorAll('.note-preview').forEach(el => { el.textContent = notes.trim() || '轻点记录' })
 }
 previewNotes()
 
@@ -69,34 +69,39 @@ function updateFocus() {
   if ($('#focus-state')) $('#focus-state').textContent = deadline ? '专注进行中' : (!remaining ? '本次专注已完成' : '25 分钟专注时间')
 }
 
-function renderApp(id, body) {
+// Widget interactions stay on the current page and never create app sessions.
+function openDetail(id) {
+  const dialog = $('#widget-detail')
+  const body = $('#detail-body')
+  $('#detail-title').textContent = id==='appearance' ? '本地外观' : cards[id].title
   switch (id) {
-    case 'accounts': return mountAccounts(body)
-    case 'settings': return settings(body)
-    case 'calendar': return calendar(body)
-    case 'notes': return notebook(body)
-    case 'contacts':
-    case 'reminders': return checklist(body,id === 'contacts')
-    case 'photos': return album(body)
-    case 'draw': return drawing(body)
-    case 'calculator': return calculator(body)
-    case 'clock':
-      body.innerHTML = `<div class="timer"><time id="live-clock"></time><p id="live-date"></p></div>`
+    case 'appearance': localAppearance(body); break
+    case 'note': notebook(body); break
+    case 'month': calendar(body); break
+    case 'todo': checklist(body); break
+    case 'photo': album(body); break
+    case 'time':
+      body.innerHTML = '<div class="timer"><time id="live-clock"></time><p id="live-date"></p></div>'
       break
     case 'focus':
-      body.innerHTML = `<div class="timer"><span data-symbol="moon">${symbol('moon')}</span>
+      body.innerHTML = `<div class="timer">
         <time data-countdown></time><p id="focus-state"></p>
         <div class="form-row"><button class="primary" data-timer-toggle></button>
         <button class="secondary" id="focus-reset">重置</button></div></div>`
       $('#focus-reset').onclick = resetFocus
       break
   }
+  dialog.onclose = () => { if (!dialog.open) body.replaceChildren() }
+  updateClock()
+  dialog.showModal()
+  const editor = $('#note-editor')
+  if (editor) editor.setSelectionRange(editor.value.length,editor.value.length)
 }
 
 function notebook(body) {
   body.innerHTML = `<div class="notebook">
-    <div class="section-row"><label for="note-editor">随手记</label><span class="save-status" id="note-status" role="status">编辑后自动保存到此设备</span></div>
-    <textarea id="note-editor" placeholder="记下此刻的想法…" spellcheck="false"></textarea></div>`
+    <textarea id="note-editor" aria-label="随手记" autofocus placeholder="记下此刻的想法…" spellcheck="false"></textarea>
+    <span class="save-status" id="note-status" role="status">编辑后自动保存到此设备</span></div>`
   $('#note-editor').value = notes
   $('#note-editor').oninput = e => {
     notes = e.target.value
@@ -128,45 +133,36 @@ function calendar(body) {
 }
 
 const tasks = loadValue('tasks',[])
-const contacts = loadValue('contacts',[])
-function checklist(body, contact) {
-  const data = contact ? contacts : tasks
-  const name = contact ? '联系人姓名' : '新的提醒事项'
+function checklist(body) {
   body.innerHTML = `<div class="collection">
     <form class="form-row">
-      <input class="field" id="new-item" required placeholder="${name}" aria-label="${name}">
-      ${contact ? '<input class="field" id="new-phone" placeholder="电话（可选）" aria-label="联系电话（可选）" type="tel">' : ''}
+      <input class="field" id="new-item" required autofocus placeholder="新的提醒事项" aria-label="新的提醒事项">
       <button class="primary" type="submit" id="add-item">添加</button>
     </form>
     <div id="item-list" class="paper"></div></div>`
   const input = $('#new-item')
   const list = $('#item-list')
   function persist() {
-    if (!save(contact?'contacts':'tasks',data)) toast('未能写入设备，更改仅在本次会话保留')
-    if (!contact) refreshReminders()
+    if (!save('tasks',tasks)) toast('未能写入设备，更改仅在本次会话保留')
+    refreshReminders()
   }
   function render() {
     list.replaceChildren()
-    if (!data.length) {
-      list.innerHTML = `<div class="empty">${tile(contact?'contacts':'reminders')}${contact?'还没有联系人':'暂无提醒事项'}</div>`
-    }
-    data.forEach((item,i) => {
+    if (!tasks.length) list.innerHTML = '<div class="empty">暂无提醒事项</div>'
+    tasks.forEach((item,i) => {
       const row = document.createElement('div')
       row.className = 'list-row'
-      const label = document.createElement(contact?'div':'label')
-      label.innerHTML = contact ? '<b></b><small></small>' : '<input type="checkbox"><b></b>'
-      label.querySelector('b').textContent = contact ? item.name : item.text
-      if (contact) label.querySelector('small').textContent = item.phone
-      else {
-        const check = label.querySelector('input')
-        check.checked = item.done
-        check.onchange = () => { item.done = check.checked; persist() }
-      }
+      const label = document.createElement('label')
+      label.innerHTML = '<input type="checkbox"><b></b>'
+      label.querySelector('b').textContent = item.text
+      const check = label.querySelector('input')
+      check.checked = item.done
+      check.onchange = () => { item.done = check.checked; persist() }
       const del = document.createElement('button')
       del.className = 'remove'
       del.textContent = '移除'
       del.onclick = () => {
-        data.splice(i,1)
+        tasks.splice(i,1)
         persist()
         render()
         input.focus()
@@ -179,7 +175,7 @@ function checklist(body, contact) {
     e.preventDefault()
     const value = input.value.trim()
     if (!value) return input.focus()
-    data.push(contact ? {name:value,phone:$('#new-phone').value.trim()} : {text:value,done:false})
+    tasks.push({text:value,done:false})
     persist()
     e.target.reset()
     render()
@@ -219,78 +215,4 @@ function album(body) {
     render()
   }
   render()
-}
-
-function drawing(body) {
-  body.innerHTML = `<div class="board">
-    <div class="form-row">
-      <label for="draw-color">画笔</label><input id="draw-color" type="color" value="#233c50">
-      <button id="clear-draw" class="secondary">清空</button>
-      <button id="save-draw" class="primary">下载画作</button>
-    </div>
-    <canvas id="canvas" width="1200" height="600" aria-label="自由绘画画布"></canvas></div>`
-  const canvas = $('#canvas'), ctx = canvas.getContext('2d')
-  ctx.lineCap = ctx.lineJoin = 'round'
-  ctx.lineWidth = 4
-  function point(e) {
-    const rect = canvas.getBoundingClientRect()
-    return [(e.clientX-rect.left)*canvas.width/rect.width,(e.clientY-rect.top)*canvas.height/rect.height]
-  }
-  canvas.onpointerdown = e => {
-    if (!e.isPrimary) return
-    canvas.setPointerCapture(e.pointerId)
-    ctx.strokeStyle = $('#draw-color').value
-    ctx.beginPath()
-    ctx.moveTo(...point(e))
-    ctx.lineTo(...point(e))
-    ctx.stroke()
-  }
-  canvas.onpointermove = e => {
-    if (!canvas.hasPointerCapture(e.pointerId)) return
-    ctx.lineTo(...point(e))
-    ctx.stroke()
-  }
-  $('#clear-draw').onclick = () => ctx.clearRect(0,0,canvas.width,canvas.height)
-  $('#save-draw').onclick = () => {
-    const a = document.createElement('a')
-    a.download = 'PENS-画作.png'
-    a.href = canvas.toDataURL()
-    a.click()
-  }
-}
-
-function calculator(body) {
-  const keys = ['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0','.','=']
-  body.innerHTML = `<div class="calc paper">
-    <output id="calc-output" aria-live="polite">0</output>
-    <div id="calc-keys">${keys.map(key=>`<button data-key="${key}">${key}</button>`).join('')}</div></div>`
-  const output = $('#calc-output')
-  let expression = ''
-  function evaluate() {
-    // Only numeric literals from the keypad and the four arithmetic operators.
-    const terms = expression.match(/(?:^|[+−×÷])-?(?:[0-9]+\.?[0-9]*|\.[0-9]+)/g)
-    if (!terms || terms.join('') !== expression) return NaN
-    let sum = 0, product = Number(terms[0])
-    for (const term of terms.slice(1)) {
-      const n = Number(term.slice(1))
-      if (term[0]==='×') product *= n
-      else if (term[0]==='÷') product /= n
-      else { sum += product; product = term[0]==='−' ? -n : n }
-    }
-    return sum + product
-  }
-  $('#calc-keys').onclick = e => {
-    const key = e.target.dataset.key
-    if (!key) return
-    if (key==='C') expression=''
-    else if (key==='⌫') expression=expression.slice(0,-1)
-    else if (key==='=' || key==='%' || key==='±') {
-      const n = evaluate()
-      if (!Number.isFinite(n)) return toast('请检查算式')
-      expression=String(Number((key==='%'?n/100:key==='±'?-n:n).toPrecision(13)))
-    } else if (key==='−' && !expression) expression='-'
-    else expression += key
-    output.textContent = expression || '0'
-    output.scrollLeft = output.scrollWidth
-  }
 }

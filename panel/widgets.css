@@ -7,8 +7,18 @@
   grid-template:repeat(8,minmax(0,1fr)) / repeat(12,minmax(0,1fr));
   gap:clamp(8px,2.1dvh,25px) clamp(10px,1.8vw,35px);
 }
-.library { grid-template-columns:repeat(4,1fr); align-content:space-around; width:min(76vw,125dvh) }
-.library:has(:nth-child(13)) { grid-template-columns:repeat(5,1fr) }
+.library { align-content:center; width:min(88vw,570px); gap:clamp(12px,3dvh,28px) }
+.library h2 { font-size:clamp(19px,3.3dvh,30px); font-weight:600; color:white }
+[data-skin] .library h2 { color:var(--ink) }
+#app-list { display:grid; gap:clamp(9px,2dvh,18px); --tile:clamp(38px,8dvh,76px) }
+#desktop #app-list .app {
+  display:grid; grid-template-columns:auto 1fr auto; gap:clamp(13px,2dvh,22px); text-align:left;
+  width:100%; padding:clamp(9px,1.9dvh,20px) 5%; border-radius:clamp(16px,2.7dvh,24px);
+  background:var(--surface); border:1px solid var(--rim); box-shadow:var(--lift);
+  font-size:clamp(16px,2.1dvh,21px); font-weight:600; color:var(--ink); text-shadow:none;
+}
+#app-list small { display:block; margin-top:3px; font-size:.8em; font-weight:400; color:var(--muted) }
+#app-list .symbol { color:var(--muted) }
 .slot {
   container-type:size; display:grid; place-items:center; min-width:0; min-height:0;
   position:relative; border-radius:clamp(13px,1.8vw,30px);
@@ -31,7 +41,7 @@
 .widget-title { display:flex; align-items:center; gap:.46em; font-size:clamp(13px,min(10cqw,13cqh,1.7vw),26px); font-weight:600 }
 .widget-title .symbol { font-size:1.15em; stroke-width:2.3 }
 .focus-widget { display:flex; flex-direction:column; padding:var(--pad); align-items:center; gap:4cqh }
-.focus-widget button[data-open] { width:100%; flex:1; flex-direction:column; gap:0; justify-content:space-between; border-radius:8px }
+.focus-widget button[data-detail] { width:100%; flex:1; flex-direction:column; gap:0; justify-content:space-between; border-radius:8px }
 .focus-widget .widget-title { align-self:flex-start }
 .focus-widget time { font-weight:400; font-size:min(23cqw,28cqh,90px); line-height:1.1; letter-spacing:-.035em }
 .focus-widget .play { width:clamp(30px,min(30cqw,28cqh),65px); font-size:clamp(16px,14cqh,30px) }
@@ -72,7 +82,7 @@
 @container (height < 142px) {
   .focus-widget { padding-block:6px; gap:2px }
   .focus-widget .widget-title { align-self:center }
-  .focus-widget button[data-open] { justify-content:space-evenly }
+  .focus-widget button[data-detail] { justify-content:space-evenly }
   .note-widget { gap:4px 5% }
   .note-widget [data-symbol=pen] { display:none }
   .note-preview { -webkit-line-clamp:1 }
@@ -95,16 +105,11 @@
 @container (height > 280px) {
   .note-preview { -webkit-line-clamp:5 }
   .focus-widget { justify-content:center }
-  .focus-widget button[data-open] { flex:0 1 auto; gap:4cqh }
+  .focus-widget button[data-detail] { flex:0 1 auto; gap:4cqh }
 }
 @media(aspect-ratio < 6/5) {
   .board-grid { width:91%; gap:clamp(6px,1.8dvh,16px) 1.6vw }
-  .library { width:92% }
   .slot .app { --tile:min(88cqw,68cqh,95px); --caption:clamp(12px,min(19cqw,15cqh),20px) }
-}
-@media(max-aspect-ratio: 2/3) {
-  .library,.library:has(:nth-child(13)) { grid-template-columns:repeat(3,1fr); align-content:space-around }
-  .library .app { --tile:min(12vw,8dvh) }
 }
 @media(max-height:600px) {
   .board-grid { width:91%; gap:6px 1.4vw }

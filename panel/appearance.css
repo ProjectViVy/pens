@@ -46,7 +46,7 @@ body[data-skin].dark {
 }
 body[data-skin] .widget [data-symbol],body[data-skin] .timer [data-symbol] { color:var(--accent) }
 [data-skin] #dock > div { background:color-mix(in srgb,var(--solid) 67%,transparent); border-color:var(--rim); box-shadow:var(--lift) }
-[data-skin] #dock .app-label { color:var(--solid); background:var(--ink) }
+
 [data-skin] #pages-nav button::before { background:var(--muted); opacity:.62; box-shadow:none; transition:width .2s var(--ease) }
 [data-skin] #pages-nav :is(button:hover,[aria-current=true])::before { background:var(--accent); opacity:1 }
 [data-skin] .mini-month { background:var(--glass); color:var(--ink); border-color:var(--rim) }
@@ -61,37 +61,17 @@ body[data-skin] .widget [data-symbol],body[data-skin] .timer [data-symbol] { col
 [data-skin] .secondary { background:color-mix(in srgb,var(--accent) 10%,transparent) }
 [data-skin] input { accent-color:var(--accent) }
 
-.settings { max-width:710px }
-.settings h2 { margin:0 0 14px }
-.settings .paper { padding:0 clamp(16px,2vw,28px); margin-bottom:28px }
-.settings .section-row { padding:17px 0; font-size:16px; min-height:66px; cursor:pointer }
-.settings .section-row small { display:block; margin-top:4px; line-height:1.5 }
-.settings button.section-row:hover { color:var(--accent) }
-.account-entry { display:flex; align-items:center; gap:14px; --tile:36px }
-.look-info { display:flex; gap:clamp(20px,3vw,42px); align-items:center; padding:24px 0 }
-.settings #sync-hint,.settings #local-look { border-top:1px solid var(--line) }
-.settings #sync-hint { margin:0; padding:16px 0; color:var(--muted); font-size:14px; line-height:1.5 }
+#local-look .section-row { padding:18px 0; cursor:pointer; font-size:16px }
 .look-preview {
-  width:49%; flex:none; aspect-ratio:1.68; position:relative; overflow:hidden; border-radius:16px;
+  width:min(100%,38dvh); margin:auto; flex:none; aspect-ratio:1.68; position:relative; overflow:hidden; border-radius:16px;
   container-type:inline-size; color:#fff;
   box-shadow:inset 0 0 0 1px #14355018,0 4px 20px #00203a14;
 }
-[data-skin] .look-preview { color:var(--ink) }
-.mini-clock { position:absolute; left:10%; top:22%; font:300 7cqw/1 var(--time-font); letter-spacing:-.05em }
-.mini-widgets { position:absolute; left:35%; right:10%; top:18%; height:23%; display:grid; grid-template-columns:1fr 1.7fr; gap:3cqw }
+.mini-clock { position:absolute; left:8%; top:33%; font:300 7cqw/1 var(--time-font); letter-spacing:-.05em }
+.mini-widgets { position:absolute; left:39%; right:8%; top:26%; height:32%; display:grid; grid-template-columns:1fr 1.7fr; gap:3cqw }
 .mini-widgets i,.mini-dock { border-radius:2cqw; background:var(--glass); box-shadow:0 1px 3px #0001 }
 .mini-widgets i::after { content:""; display:block; background:var(--accent); margin:3cqw; height:1.3cqw; border-radius:2cqw; opacity:.6 }
-.mini-apps { position:absolute; right:10%; top:46%; display:grid; grid-template-columns:repeat(3,1fr); gap:2cqw 5cqw; --tile:7cqw }
 .mini-dock { display:flex; gap:2cqw; --tile:6cqw; position:absolute; left:50%; transform:translateX(-50%); bottom:4%; padding:1.5cqw 2cqw }
-.look-tags { display:grid; gap:6px; overflow-wrap:anywhere }
-.look-tags small { font-size:14px; color:var(--muted) }
-.look-tags strong { font-size:clamp(21px,2.3vw,32px); line-height:1.2 }
-.chips { display:flex; margin-top:10px; gap:6px }
-.chips i { width:clamp(17px,2.1vw,26px); aspect-ratio:1; border-radius:50%; border:1px solid var(--line); background:var(--solid) }
-.chips i:nth-child(2) { background:var(--paper) }
-.chips i:nth-child(3) { background:var(--diva-brand,var(--accent)) }
-.chips i:nth-child(4) { background:var(--ink) }
-.dark .chips i { border-color:color-mix(in srgb,var(--ink) 36%,transparent) }
 .switch { appearance:none; background:#8797ab88; width:50px; flex:none; height:30px; margin:0; border-radius:22px; padding:3px; cursor:pointer; transition:background var(--fast) }
 .switch::before { content:""; display:block; width:24px; aspect-ratio:1; border-radius:50%; background:white; box-shadow:0 2px 5px #142a423b; transition:transform .18s }
 .switch:checked { background:var(--control) }
@@ -102,10 +82,5 @@ body[data-skin] .widget [data-symbol],body[data-skin] .timer [data-symbol] { col
 .tone-options button[aria-pressed=true] { color:var(--accent); font-weight:600 }
 .tone-options button[aria-pressed=true] span { outline:2px solid var(--ink); outline-offset:2px }
 @media(max-width:620px) {
-  .settings h2 { font-size:18px }
-  .look-info { padding:16px 0; gap:14px }
-  .look-tags small,.settings .section-row small { font-size:12px }
-  .look-tags strong { font-size:19px }
-  .look-preview { border-radius:10px }
   .tone-options { gap:10px }
 }

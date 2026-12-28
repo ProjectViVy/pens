@@ -86,22 +86,17 @@ svg { display:block; flex:none }
 button:hover > .tile,button.widget:hover { transform:translateY(-2px); filter:brightness(1.045) }
 button:active > .tile { transform:scale(.94) }
 #dock {
-  position:absolute; bottom:4.7%; left:50%; transform:translateX(-50%); display:flex;
-  --tile:min(6.12vw,8.95dvh); gap:calc(.21 * var(--tile));
+  position:absolute; z-index:1; bottom:4%; left:50%; transform:translateX(-50%);
+  --tile:clamp(32px,min(11vw,7.6dvh),80px); --caption:clamp(11px,1.65dvh,16px);
 }
 #dock > div {
-  display:flex; gap:calc(.34 * var(--tile)); padding:calc(.235 * var(--tile)) calc(.31 * var(--tile));
+  display:flex; gap:clamp(20px,3vw,48px); padding:clamp(5px,1.15dvh,14px) clamp(20px,2.6vw,44px);
   background:linear-gradient(135deg,#ebfbff73,#c6ddff41); border-color:#ffffff66;
   border-radius:calc(.39 * var(--tile)); box-shadow:inset 0 1px 3px #ffffff60,0 6px 22px #03244826;
 }
 .dark #dock > div { background:#142d4766; border-color:#c3d9f560 }
-#dock .app-label {
-  opacity:0; pointer-events:none; position:absolute; bottom:calc(100% + 12px);
-  background:#102136ee; color:white; padding:5px 10px; font-size:13px; border-radius:9px;
-  transition:opacity var(--fast) .28s; z-index:2;
-}
-#dock .app:is(:hover,:focus-visible) .app-label { opacity:1 }
-#pages-nav { display:flex; align-items:center; justify-content:center; position:absolute; bottom:17.5%; left:50%; transform:translateX(-50%); height:7.8% }
+#dock .app { gap:clamp(3px,.65dvh,8px); min-width:4em }
+#pages-nav { display:flex; align-items:center; justify-content:center; position:absolute; bottom:17.5%; left:50%; transform:translateX(-50%); height:6.5% }
 #pages-nav button { width:clamp(26px,2vw,40px); height:min(42px,100%); border-radius:20px }
 #pages-nav button::before { content:""; display:block; width:clamp(7px,.65vw,11px); height:clamp(7px,.65vw,11px); border-radius:14px; background:#ffffff85; transition:width .25s var(--ease),background .2s; box-shadow:0 1px 4px #163e5633 }
 #pages-nav [aria-current=true]::before { width:85%; background:white }
@@ -110,16 +105,14 @@ button:active > .tile { transform:scale(.94) }
 #home-indicator::before { content:""; width:88%; height:clamp(4px,.55vh,7px); background:#fff; border-radius:10px; box-shadow:0 1px 7px #18314c36 }
 dialog { width:min(570px,92vw); max-height:82dvh; color:var(--ink); padding:20px; border-radius:26px; background:var(--surface); overflow:auto }
 dialog::backdrop { background:#091e4059; backdrop-filter:blur(8px) }
-.dialog-head,.run-row,.run-open,.shortcuts { display:flex; align-items:center; gap:14px }
+.dialog-head,.run-row,.run-open { display:flex; align-items:center; gap:14px }
 .dialog-head { padding-bottom:15px; border-bottom:1px solid var(--line); font-size:21px }
 .dialog-head h2 { font-size:19px; flex:1 }
 #search-input { padding:6px 0; outline:none; border:0; background:transparent; flex:1; min-width:0; font-size:18px }
-.search-results { display:grid; grid-template-columns:repeat(5,1fr); row-gap:22px; --tile:54px; --caption:13px; margin:20px 0 4px }
+.search-results { display:flex; justify-content:center; gap:clamp(20px,6vw,42px); --tile:54px; --caption:13px; margin:20px 0 4px }
 #run-list { --tile:46px }
 .run-open { justify-content:start; flex:1; padding:11px 4px; border-radius:14px }
 .run-row { border-bottom:1px solid var(--line) }
-.shortcuts { margin-top:16px; justify-content:space-around }
-.shortcuts button { font-size:14px; color:var(--accent); padding:8px }
 #toast { position:fixed; z-index:4; left:50%; bottom:8%; transform:translateX(-50%); padding:12px 20px; background:#0e2035ec; color:white; border-radius:18px; font-size:14px; max-width:min(86vw,540px); overflow-wrap:anywhere }
 @media(prefers-reduced-motion:no-preference) {
   dialog[open],.app-view:not([hidden]) { animation:enter .24s var(--ease) }
@@ -129,19 +122,12 @@ dialog::backdrop { background:#091e4059; backdrop-filter:blur(8px) }
 
 @media(aspect-ratio < 6/5) {
   #desktop { --tile:min(12vw,8.5dvh); --caption:clamp(13px,1.7dvh,20px) }
-  #dock { --tile:min(9vw,8.5dvh) }
-  #pages-nav { height:6%; bottom:min(17.5%,calc(5.5% + 13.5vw)) }
-}
-@media(max-aspect-ratio: 2/3) {
-  #pages { height:81% }
-  #dock { bottom:4%; --tile:10vw }
-  #pages-nav { bottom:calc(4% + 15vw); height:7% }
 }
 @media(max-width:600px) {
   .tools { gap:0 }
   .tools .icon-button { width:36px; font-size:18px }
   .status { padding:0 14px }
-  .search-results { grid-template-columns:repeat(4,1fr); --tile:46px }
+  .search-results { --tile:46px }
   dialog { padding:16px }
 }
 @media(max-height:600px) {
@@ -150,4 +136,6 @@ dialog::backdrop { background:#091e4059; backdrop-filter:blur(8px) }
   .icon-button { font-size:18px; width:34px }
   #desktop { --tile:10dvh; --caption:12px }
   .app { gap:4px }
+  #dock { bottom:3% }
+  #pages-nav { height:6%; bottom:18% }
 }

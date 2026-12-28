@@ -6,7 +6,7 @@ serve the standalone Electron window and the PENS tab in DIVA.
 | File | Role |
 | --- | --- |
 | `index.html` | Status bar, three desktop pages, dock, app frame, search and task switcher. |
-| `panel/desktop.js`, `panel/apps.js` | Page navigation, application sessions, shared widgets and local tools. |
+| `panel/desktop.js`, `panel/apps.js` | Page navigation, application sessions, widget interactions and local storage. |
 | `panel/widgets.js`, `panel/widgets.css`, `panel/layout.js` | Desktop editing, widget data, per-page storage and grid placement. |
 | `panel/tablet.css`, `panel/apps.css`, `panel/tiles.css`, `panel/artwork.js` | Layout, appearance tokens, local SVG symbols and icons. |
 | `apps/accounts/` | Connection status, setup and verification for Google, Feishu and GitHub. |
@@ -21,17 +21,17 @@ serve the standalone Electron window and the PENS tab in DIVA.
 ## Tablet design
 
 - **User direction** — A classic tablet layout, using the second reference for
-  the large clock on the left, widgets above the apps on the right and a split
-  dock. Preserve the open space around the clock.
+  the large clock on the left, widgets on the right and a compact
+  dock for the available native apps.
 - **Implementation choice** — Keep the PENS wordmark at the top left. The home
   screen and its preview share one diagonal CSS gradient in `panel/appearance.css`.
   It uses the desktop palette or local light and dark tones. Keep
-  `panel/lake.png` for the notebook and clock and `panel/sunrise.svg` for the empty album. The album switches
+  `panel/lake.png` for the note widget and `panel/sunrise.svg` for the empty album. The album switches
   to the latest locally imported photo for this session.
-- **Implementation choice** — On 常用, place the focus and note widgets above
-  six apps. Put the calendar and quick actions on 今日 to the left and all
-  available apps on 全部应用 to the right. In portrait, center the clock above the
-  widgets. Keep the dock and page control accessible on all three pages.
+- **Implementation choice** — 常用 groups the clock, focus timer and note.
+  In portrait the clock sits above the other two. 今日 on the left groups
+  the album, tasks and calendar. 全部应用 on the right lists each available
+  app once with a short description and hides the dock.
 - **Implementation choice** — Use the light clock typeface in `--time-font`,
   `--glass` for widgets and `--surface` for app panels. Use `--ink` and
   `--muted` inside panels and shadowed white labels over the wallpaper.
@@ -41,9 +41,9 @@ serve the standalone Electron window and the PENS tab in DIVA.
 - **Implementation choice** — The desktop gear next to Minimize controls
   DIVA, DSH and PENS. Standalone windows follow the latest desktop snapshot
   automatically. Local controls are available until the first snapshot.
-  设置 → 主题与外观 shows the current theme. The preview, widget
+  The standalone palette button opens a local preview. Widget
   surfaces, page control, application labels, dialogs and account view use
-  the resolved palette in `panel/appearance.css`. Keep photos, drawings and
+  the resolved palette in `panel/appearance.css`. Keep photos and
   stage renderers independent.
   `appearance.cjs` shares only the palette, scheme, skin ID and revision.
 
@@ -61,15 +61,17 @@ to remove an item from the page and 添加 to insert widgets or app icons.
 完成 commits the draft. 取消 or Escape discards it. 恢复默认 resets the
 current draft to the responsive layout. The dock and library stay fixed.
 
-- The library includes accounts, 数字人, settings, autosaved notes, calendar,
-  reminders, contacts, photos, drawing board, clock, calculator and focus.
-  The sample reader and file download demo have been removed.
+- The dock, library, app shortcuts and search share one list of native
+  apps. 账号连接 opens in the panel. The six widgets open dialogs on the
+  current page. They never create entries in search or the task switcher.
 - 数字人 and DivaVidol open in separate windows. DivaVidol appears only
   when Next and its public scene resources are present.
-- In addition to `pens-notes`, `pens-tasks`, `pens-contacts` and `pens-appearance`,
+- In addition to `pens-notes`, `pens-tasks` and `pens-appearance`,
   local storage holds `pens-layout-v1-main-page` and `pens-layout-v1-today-page`.
   A saved layout uses a 12-column, 8-row grid. An empty list represents a
-  blank page. A null or invalid layout loads the defaults. Each client uses
+  blank page. Skip unavailable app shortcuts before validating a saved
+  layout. A null, invalid or retired-only layout loads the defaults.
+  Reading a layout leaves the original data intact. Each client uses
   its own profile. Imported photos stay in memory for this session.
 - **No network in the panel:** no `fetch`, `XMLHttpRequest`, WebSocket, or
   external URL in `index.html`. The applications have their own clients; that

@@ -36,13 +36,14 @@
     <nav class="tools" aria-label="桌面工具">
       <button id="edit-layout" aria-label="编辑桌面" title="编辑桌面"><span data-symbol="layout"></span>编辑</button>
       <button id="search-launch" class="icon-button" aria-label="搜索应用" title="搜索应用 (Ctrl+K)" data-symbol="search"></button>
-      <button id="theme-toggle" class="icon-button" aria-label="深色外观" title="深色外观"></button>
+      <button id="theme-toggle" class="icon-button" aria-label="本地外观" title="本地外观" data-symbol="palette" hidden></button>
       <button id="switch-launch" class="icon-button" aria-label="切换应用" title="切换应用" data-symbol="switch"></button>
       <time id="small-time"></time>
     </nav>
   </header>
   <main>
     <section id="desktop" aria-label="PENS 主屏幕">
+      <nav id="dock" aria-label="PENS 应用"></nav>
       <div id="pages">
         <section class="page" id="main-page" aria-label="常用">
           <div class="board-grid favorites" aria-label="常用桌面"></div>
@@ -51,11 +52,10 @@
           <div class="board-grid" aria-label="今日桌面"></div>
         </section>
         <section class="page" id="library-page" aria-label="全部应用" inert>
-          <div class="library"></div>
+          <div class="library"><h2>全部应用</h2><div id="app-list"></div></div>
         </section>
       </div>
       <div id="pages-nav" role="group" aria-label="主屏幕分页"></div>
-      <nav id="dock" aria-label="常用应用"></nav>
       <div class="edit-hint">
         <span>拖动调整位置</span>
         <span><i data-symbol="resize"></i>调整大小</span>
@@ -72,6 +72,13 @@
     </section>
   </main>
   <button id="home-indicator" aria-label="返回主屏幕" title="返回主屏幕" hidden></button>
+  <dialog id="widget-detail" aria-labelledby="detail-title">
+    <div class="dialog-head">
+      <h2 id="detail-title"></h2>
+      <button data-dismiss class="icon-button" data-symbol="close" aria-label="关闭"></button>
+    </div>
+    <div id="detail-body"></div>
+  </dialog>
   <dialog id="widget-gallery" aria-labelledby="gallery-title">
     <div class="dialog-head">
       <h2 id="gallery-title">添加到桌面</h2>
@@ -94,10 +101,6 @@
       <button data-dismiss class="icon-button" data-symbol="close" aria-label="关闭切换器"></button>
     </div>
     <div id="run-list"></div>
-    <div class="shortcuts">
-      <button data-open="calendar" id="date-shortcut"></button>
-      <button data-open="notes"><span data-symbol="note"></span>随手记</button>
-    </div>
   </dialog>
   <div id="toast" role="status" hidden></div>
 </body>
