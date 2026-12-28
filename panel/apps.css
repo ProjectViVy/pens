@@ -41,7 +41,7 @@
 .save-status,.section-row small,.list-row small { color:var(--muted); font-size:14px; font-weight:400 }
 .empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; color:var(--muted); padding:2.5em .5em; line-height:1.6; text-align:center; font-size:15px; --tile:56px }
 .app-body .empty { min-height:min(32vh,340px) }
-.calendar,.settings,.collection,.notebook,.reading,.board { margin:auto; max-width:800px }
+.calendar,.settings,.collection,.notebook,.board { margin:auto; max-width:800px }
 .notebook { display:flex; flex-direction:column; min-height:100%; padding:clamp(17px,2.4vw,32px) }
 .notebook .section-row { padding-bottom:20px; font-weight:600; font-size:20px }
 #note-editor {
@@ -81,11 +81,6 @@
 #calc-keys button:nth-child(-n+3) { background:#51647d }
 #calc-keys button:nth-child(4n) { background:#e48a26 }
 #calc-keys button:hover { filter:brightness(1.25) }
-.reading { max-width:660px; padding-bottom:25px }
-.reading .cover { border-radius:21px; height:min(23vh,265px); background:url(lake.png) center 60% / cover; margin-bottom:24px }
-.reading small { color:var(--muted) }
-.reading h2 { font-size:clamp(24px,2.3vw,34px); margin:9px 0 20px }
-.reading p { font-size:17px; line-height:1.95; margin-bottom:16px; user-select:text }
 @media(max-width:620px),(max-height:580px) {
   .app-view { inset:var(--status) 2% max(24px,4.6%) }
   .app-bar { padding:7px 15px }

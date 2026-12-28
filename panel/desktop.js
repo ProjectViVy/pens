@@ -2,13 +2,14 @@
 
 const $ = selector => document.querySelector(selector)
 const { symbol, tile } = artwork
-const favorites = ['accounts','digitalhuman','vidol','settings','calculator','draw']
-const dock = [['files','notes','calendar','photos','reminders','reading'],['contacts','clock','focus']]
+const favorites = ['accounts','digitalhuman','settings','calculator','draw','photos']
+const dock = [['notes','calendar','reminders'],['contacts','clock','focus']]
 const titles = {
-  accounts:'账号连接', digitalhuman:'数字人', vidol:'DivaVidol', settings:'设置', calculator:'计算器',
-  draw:'画板', files:'文件', notes:'笔记', calendar:'日历', photos:'相册', reminders:'提醒事项',
-  reading:'阅读', contacts:'通讯录', clock:'时钟', focus:'专注',
+  accounts:'账号连接', digitalhuman:'数字人', settings:'设置', calculator:'计算器',
+  draw:'画板', notes:'笔记', calendar:'日历', photos:'相册', reminders:'提醒事项',
+  contacts:'通讯录', clock:'时钟', focus:'专注',
 }
+if (window.pens?.vidolAvailable) titles.vidol = 'DivaVidol'
 const keywords = { accounts:'google github 飞书 谷歌 授权', digitalhuman:'live2d', vidol:'divavidol vrm', notes:'随手记' }
 const ids = Object.keys(titles)
 const pages = [$('#today-page'), $('#main-page'), $('#library-page')]
@@ -35,6 +36,7 @@ function toast(text) {
 
 function selectPage(index) {
   current = index
+  $('#edit-layout').hidden = active !== null || index===2
   pages.forEach((page,i) => {
     page.inert = i !== index
     $('#pages-nav').children[i].setAttribute('aria-current', String(i === index))
@@ -48,34 +50,67 @@ function goPage(index, animate = true) {
 }
 function setupHome() {
   document.querySelectorAll('[data-symbol]').forEach(el => { el.innerHTML = symbol(el.dataset.symbol) })
-  $('.favorites').innerHTML = favorites.map(appButton).join('')
   $('.library').innerHTML = ids.map(appButton).join('')
-  $('.today-layout').insertAdjacentHTML('beforeend',['accounts','settings','reminders'].map(appButton).join(''))
   $('#dock').innerHTML = dock.map(group => `<div>${group.map(appButton).join('')}</div>`).join('')
+  setupWidgets()
   $('#pages-nav').innerHTML = pages.map(p => `<button aria-label="${p.ariaLabel}" title="${p.ariaLabel}"></button>`).join('')
   Array.from($('#pages-nav').children).forEach((b,i) => { b.onclick = () => goPage(i) })
-  viewport.addEventListener('scrollend', () => {
-    if (viewport.clientWidth) selectPage(Math.round(viewport.scrollLeft / viewport.clientWidth))
-  })
   new ResizeObserver(() => { if (viewport.clientWidth) goPage(current, false) }).observe(viewport)
-  // Touch and trackpads use native scroll snapping. Allow a horizontal mouse drag too.
-  let start
-  viewport.onpointerdown = e => {
-    if (e.pointerType === 'mouse' && e.button === 0) start = { x:e.clientX, y:e.clientY }
-  }
-  viewport.onpointerup = e => {
-    if (!start) return
-    const dx = e.clientX-start.x, dy = e.clientY-start.y
-    start = null
-    if (Math.abs(dx) > Math.max(42,Math.abs(dy)*1.3)) {
-      goPage(current - Math.sign(dx))
-      const block = e => e.stopImmediatePropagation()
-      viewport.addEventListener('click', block, { capture:true, once:true })
-      setTimeout(() => viewport.removeEventListener('click', block, true), 0)
-    }
-  }
-  viewport.onpointercancel = () => { start = null }
+  setupSwipes()
   goPage(current,false)
+}
+
+function setupSwipes() {
+  let start, dragged=false
+  viewport.addEventListener('scrollend',()=>{
+    if (!viewport.clientWidth || editingLayout || start) return
+    viewport.classList.remove('swiping')
+    selectPage(Math.round(viewport.scrollLeft/viewport.clientWidth))
+  })
+  viewport.onpointerdown=e=>{
+    if (!e.isPrimary || e.button!==0) return
+    dragged=false
+    if (editingLayout) return
+    start={pointer:e.pointerId,x:e.clientX,y:e.clientY,index:current}
+    // Capture on the original element so a tap still activates the button.
+    e.target.setPointerCapture(e.pointerId)
+  }
+  viewport.onpointermove=e=>{
+    if (start?.pointer!==e.pointerId) return
+    const dx=e.clientX-start.x, dy=e.clientY-start.y
+    if (!dragged) {
+      if (Math.abs(dx)<10 || Math.abs(dx)<Math.abs(dy)*1.25) return
+      dragged=true
+      viewport.classList.add('swiping')
+    }
+    viewport.scrollLeft=start.index*viewport.clientWidth-dx
+  }
+  function finish(e) {
+    if (start?.pointer!==e.pointerId) return
+    const {index,x,y}=start
+    start=null
+    const dx=e.clientX-x, dy=e.clientY-y
+    const threshold=Math.max(32,Math.min(72,viewport.clientWidth*.06))
+    const flip=e.type==='pointerup' && Math.abs(dx)>=Math.max(threshold,Math.abs(dy)*1.25)
+    if (!dragged && !flip) return
+    dragged=true
+    // Keep native snap off through the animation. Restoring it early makes
+    // Chromium jump to its previous snap point before the next frame.
+    goPage(flip?index-Math.sign(dx):index)
+    if (Math.abs(viewport.scrollLeft-current*viewport.clientWidth)<1) viewport.classList.remove('swiping')
+  }
+  viewport.onpointerup=viewport.onpointercancel=viewport.onlostpointercapture=finish
+  // Once the desktop owns a swipe, prevent a native fling from consuming
+  // the next tap. Leave vertical gestures and simple taps to Chromium.
+  viewport.addEventListener('touchmove',e=>{
+    if (dragged && e.cancelable) e.preventDefault()
+  },{passive:false})
+  viewport.addEventListener('click',e=>{
+    if (!dragged || !e.detail) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    dragged=false
+  },true)
 }
 
 function renderRunning() {
@@ -144,6 +179,7 @@ async function launch(id) {
   } else if (id !== active) {
     leaveApp()
     active = id
+    $('#edit-layout').hidden = true
     $('#desktop').hidden = true
     $('#app-view').hidden = $('#home-indicator').hidden = false
     $('#app-title').textContent = titles[id]
@@ -176,7 +212,7 @@ function updateClock() {
   if (today !== t.toDateString()) {
     today = t.toDateString()
     fillDates()
-    $('.mini-month').innerHTML = `<strong>${t.getFullYear()} 年 ${t.getMonth()+1} 月</strong>${monthGrid(t)}`
+    refreshCalendars(t)
   }
   const digits = t.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
   document.querySelectorAll('.hour-minute,#small-time').forEach(el => {
@@ -244,6 +280,7 @@ document.addEventListener('click', e => {
 })
 document.addEventListener('keydown', e => {
   if (e.isComposing || $('dialog[open]')) return
+  if (editingLayout) return editKey(e)
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k') {
     e.preventDefault()
     openSearch()

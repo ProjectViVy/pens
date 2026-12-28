@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('pens', {
   embedded: false,
+  vidolAvailable: process.argv.includes('--pens-vidol'),
   onTheme(listener) {
     const receive = (_event, palette) => { if (palette) listener(palette) }
     ipcRenderer.on('pens:theme-change', receive)

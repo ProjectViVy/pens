@@ -3,6 +3,8 @@
 // A single set of vector masters is shared by the launchers, dock, search and switcher.
 const artwork = (() => {
   const paths = {
+    layout:'M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Zm10 3.5h7m-3.5-3.5v7',
+    plus:'M4 12h16M12 4v16', resize:'M5 19 19 5M5 11v8h8M11 5h8v8', minus:'M5 12h14',
     palette: 'M12 2a10 10 0 1 0 0 20c4 0-2-7 4-7h2c6 0 5-13-6-13ZM7 10h.3M11 6.8h.3M16 8h.3M7 15h.3',
     search: 'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0',
     switch: 'M15 17H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2ZM9 7h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z',
@@ -45,26 +47,23 @@ const artwork = (() => {
       <path d="M27 77C46 74 34 56 49 55L58 62Q55 80 27 77" fill="url(#paint-visor)"/>
       <path d="M46 55Q55 30 84 11Q94 7 87 19Q75 42 57 63Z" fill="url(#paint-brush)"/>
       <path d="M46 55l5-9 13 9-7 8z" fill="url(#paint-metal)"/>`,
-    files: `<path d="M14 29q0-6 6-6h14l8 7h38q6 0 6 6v37q0 6-6 6H20q-6 0-6-6Z" fill="#fff"/>
-      <rect x="14" y="37" width="72" height="44" rx="6" fill="url(#paint-sky)" stroke="#e0ffff" stroke-width=".5"/>`,
     notes: `<path d="M0 0h100v27H0" fill="url(#paint-gold)"/><path d="M18 46h64M18 61h64M18 76h64" stroke="#c8cbd6" stroke-width="3"/>`,
     calendar: `<path d="M0 0h100v31H0" fill="url(#paint-red)"/><path d="M28 2v14M72 2v14" stroke="url(#paint-metal)" stroke-width="6" stroke-linecap="round"/>`,
     photos: copies(8, i=>`<ellipse transform="rotate(${i*45} 50 50)" cx="50" cy="27" rx="14" ry="19" fill="${['#ff9d1a','#f9d506','#7ccd36','#00c0af','#2d9bfc','#8467f8','#da3ec3','#ff4861'][i]}" fill-opacity=".87" style="mix-blend-mode:multiply"/>`),
     reminders: copies(3,i=>`<circle cx="22" cy="${27+i*23}" r="7.5" fill="${['#0a9aff','#ff8726','#9c64ed'][i]}" stroke="white" stroke-width="1.5"/><path d="M40 ${27+i*23}h42" stroke="#bbc2cd" stroke-width="4" stroke-linecap="round"/>`),
-    reading: `<path d="M13 27q17-5 37 4q21-9 37-4v52q-17-7-37 0q-20-7-37 0Z" fill="#ffeacf"/><path d="M17 21q17-4 33 7q16-11 33-7v54q-17-6-33 2q-18-8-33-2Z" fill="url(#paint-pages)"/>`,
     contacts: `<g fill="url(#paint-porcelain)"><circle cx="50" cy="34" r="15"/><path d="M23 79Q24 55 50 55T77 79Z"/></g>`,
     focus: `<path fill="url(#paint-porcelain)" d="M77 59A30 30 0 0 1 43 18 32 32 0 1 0 77 59"/>`,
     clock: copies(60,i=>`<path transform="rotate(${i*6} 50 50)" stroke="white" opacity="${i%5?.45:1}" stroke-width="${i%5?.6:2}" d="M50 8v${i%5?2:6}"/>`)+
       `<g stroke="white" stroke-width="3.5" stroke-linecap="round"><path class="hand hours" d="M50 50V27"/><path class="hand minutes" d="M50 50V18"/><path class="hand seconds" stroke="#ff9800" stroke-width="1.5" d="M50 56V12"/></g><circle cx="50" cy="50" r="3" fill="orange"/>`,
   }
   const colors = {
+    sky:['#a8f0ff','#46b5ff'],
     porcelain:['#fff','#f5f6ff','#bac7ef'], visor:['#29285d','#041333','#1261a3'], orange:['#ffba27','#ff7100'],
-    key:['#606575','#272938'], sky:['#a8f0ff','#46b5ff'], brush:['#ffd333','#ff633d','#7119b8','#161c66'],
+    key:['#606575','#272938'], brush:['#ffd333','#ff633d','#7119b8','#161c66'],
     metal:['#606678','#fff','#9399ab'], gold:['#ffe751','#ffb708'], red:['#ff8e93','#ff293a'],
-    pages:['#fff','#ffceaf','#fff','#fff2ea'],
   }
   const gradients = Object.entries(colors).map(([name,stops])=>{
-    const axis = name==='pages'||name==='metal'?'x2="1" y2="0"':name==='brush'?'x2="1" y2=".28"':'x2="0" y2="1"'
+    const axis = name==='metal'?'x2="1" y2="0"':name==='brush'?'x2="1" y2=".28"':'x2="0" y2="1"'
     return `<linearGradient id="paint-${name}" ${axis}>${stops.map((c,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`
   })
   document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${gradients.join('')}</defs></svg>`)

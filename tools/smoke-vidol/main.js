@@ -59,9 +59,10 @@ app.whenReady().then(async () => {
   )
   report.panelTiles = tiles
   say('tiles=' + JSON.stringify(tiles))
-  if (!tiles.includes('vidol')) throw new Error('面板里没有 DivaVidol 入口')
+  if (!tiles.includes('vidol')) throw new Error('没有 DivaVidol 入口，请检查 Next 与 public 下的场景资源')
 
-  await panel.webContents.executeJavaScript(`document.querySelector('[data-open="vidol"]').click(); true`)
+  await panel.webContents.executeJavaScript(`document.querySelector('#pages-nav button:last-child').click()
+    document.querySelector('.library [data-open="vidol"]').click(); true`)
   const startedAt = Date.now()
   say('clicked vidol')
 

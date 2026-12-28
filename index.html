@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>PENS — 你的灵感空间</title>
   <link rel="stylesheet" href="panel/tablet.css">
+  <link rel="stylesheet" href="panel/widgets.css">
   <link rel="stylesheet" href="panel/apps.css">
   <link rel="stylesheet" href="apps/accounts/accounts.css">
   <link rel="stylesheet" href="panel/appearance.css">
@@ -13,6 +14,8 @@
   <script defer src="apps/accounts/accounts.js"></script>
   <script defer src="panel/apps.js"></script>
   <script defer src="panel/appearance.js"></script>
+  <script defer src="panel/layout.js"></script>
+  <script defer src="panel/widgets.js"></script>
   <script defer src="panel/desktop.js"></script>
 </head>
 <body>
@@ -24,7 +27,14 @@
         <use href="#petal" transform="rotate(90 16 16)"/><use href="#petal" transform="rotate(180 16 16)"/><use href="#petal" transform="rotate(270 16 16)"/>
       </svg>PENS
     </div>
+    <nav id="edit-actions" aria-label="桌面编辑" hidden>
+      <button id="add-widget"><span data-symbol="plus"></span>添加</button>
+      <button id="reset-layout">恢复默认</button>
+      <button id="cancel-layout">取消</button>
+      <button id="save-layout">完成</button>
+    </nav>
     <nav class="tools" aria-label="桌面工具">
+      <button id="edit-layout" aria-label="编辑桌面" title="编辑桌面"><span data-symbol="layout"></span>编辑</button>
       <button id="search-launch" class="icon-button" aria-label="搜索应用" title="搜索应用 (Ctrl+K)" data-symbol="search"></button>
       <button id="theme-toggle" class="icon-button" aria-label="深色外观" title="深色外观"></button>
       <button id="switch-launch" class="icon-button" aria-label="切换应用" title="切换应用" data-symbol="switch"></button>
@@ -35,43 +45,10 @@
     <section id="desktop" aria-label="PENS 主屏幕">
       <div id="pages">
         <section class="page" id="main-page" aria-label="常用">
-          <div class="home-layout">
-            <div class="hero-time">
-              <button data-open="clock" aria-label="查看时钟"><time class="hour-minute"></time></button>
-              <button data-open="calendar" aria-label="查看日历"><time class="full-date"></time></button>
-            </div>
-            <div class="widget focus-widget">
-              <button data-open="focus" aria-label="打开专注">
-                <span class="widget-title"><span data-symbol="moon"></span>专注</span>
-                <time data-countdown>25:00</time>
-              </button>
-              <button class="play" data-timer-toggle aria-label="开始专注"></button>
-            </div>
-            <button class="widget note-widget" data-open="notes" aria-label="打开随手记">
-              <span class="widget-title"><span data-symbol="note"></span>随手记</span>
-              <span class="note-preview"></span>
-              <span data-symbol="pen"></span>
-              <span class="note-cover"></span>
-            </button>
-            <div class="favorites" aria-label="常用应用"></div>
-          </div>
+          <div class="board-grid favorites" aria-label="常用桌面"></div>
         </section>
         <section class="page" id="today-page" aria-label="今日" inert>
-          <div class="today-layout">
-            <button class="widget scene" data-open="clock">
-              <time class="hour-minute"></time><time class="full-date"></time>
-            </button>
-            <div class="widget mini-focus">
-              <button data-open="focus"><span data-symbol="moon"></span>专注 <time data-countdown></time></button>
-              <button class="play" data-timer-toggle aria-label="开始专注"></button>
-            </div>
-            <div class="widget quick-create">
-              <button data-open="photos" class="album"><span data-symbol="photo"></span>相册</button>
-              <button data-open="draw"><span data-symbol="pen"></span>画板</button>
-              <button data-open="notes"><span data-symbol="note"></span>随手记</button>
-            </div>
-            <button class="widget mini-month" data-open="calendar" aria-label="打开本月日历"></button>
-          </div>
+          <div class="board-grid" aria-label="今日桌面"></div>
         </section>
         <section class="page" id="library-page" aria-label="全部应用" inert>
           <div class="library"></div>
@@ -79,6 +56,11 @@
       </div>
       <div id="pages-nav" role="group" aria-label="主屏幕分页"></div>
       <nav id="dock" aria-label="常用应用"></nav>
+      <div class="edit-hint">
+        <span>拖动调整位置</span>
+        <span><i data-symbol="resize"></i>调整大小</span>
+        <span><i data-symbol="minus"></i>移除</span>
+      </div>
     </section>
     <section id="app-view" class="app-view" aria-labelledby="app-title" hidden>
       <header class="app-bar">
@@ -90,6 +72,13 @@
     </section>
   </main>
   <button id="home-indicator" aria-label="返回主屏幕" title="返回主屏幕" hidden></button>
+  <dialog id="widget-gallery" aria-labelledby="gallery-title">
+    <div class="dialog-head">
+      <h2 id="gallery-title">添加到桌面</h2>
+      <button data-dismiss class="icon-button" data-symbol="close" aria-label="关闭添加窗口"></button>
+    </div>
+    <div id="gallery-items"></div>
+  </dialog>
   <dialog id="search-dialog" aria-label="搜索应用">
     <div class="dialog-head">
       <span data-symbol="search"></span>

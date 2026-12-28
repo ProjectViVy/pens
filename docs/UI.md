@@ -7,6 +7,7 @@ serve the standalone Electron window and the PENS tab in DIVA.
 | --- | --- |
 | `index.html` | Status bar, three desktop pages, dock, app frame, search and task switcher. |
 | `panel/desktop.js`, `panel/apps.js` | Page navigation, application sessions, shared widgets and local tools. |
+| `panel/widgets.js`, `panel/widgets.css`, `panel/layout.js` | Desktop editing, widget data, per-page storage and grid placement. |
 | `panel/tablet.css`, `panel/apps.css`, `panel/tiles.css`, `panel/artwork.js` | Layout, appearance tokens, local SVG symbols and icons. |
 | `apps/accounts/` | Connection status, setup and verification for Google, Feishu and GitHub. |
 | `main.cjs` | Electron 45.4.1 window, 1280×900 (min 480×420); `contextIsolation` and `sandbox` on, Node integration off, popups and navigation denied, F11 toggles fullscreen, no application menu. Registers the application IPC. |
@@ -28,7 +29,7 @@ serve the standalone Electron window and the PENS tab in DIVA.
   to the latest locally imported photo for this session.
 - **Implementation choice** — On 常用, place the focus and note widgets above
   six apps. Put the calendar and quick actions on 今日 to the left and all
-  15 apps on 全部应用 to the right. In portrait, center the clock above the
+  available apps on 全部应用 to the right. In portrait, center the clock above the
   widgets. Keep the dock and page control accessible on all three pages.
 - **Implementation choice** — Use the light clock typeface in `--time-font`,
   `--glass` for widgets and `--surface` for app panels. Use `--ink` and
@@ -49,18 +50,24 @@ Swipe, drag or use the left and right arrows to change pages. Ctrl+K searches
 the apps. Escape returns to the previous desktop page. The top-right
 overlapping windows button opens the task switcher.
 
-- **Implemented:** notes (autosaved), calendar, reminders, contacts, files,
-  photos, drawing board, clock, calculator, reading, focus timer, settings
-  (dark mode and desktop tone).
-- **Real applications:** 数字人 and DivaVidol each start a separate process and
-  open in their own window ([D-010](DECISIONS.md), [D-012](DECISIONS.md)); the
-  panel itself renders no character and no chat.
-- **Removed placeholders:** 语音伙伴, 小游戏 and 数独 are gone rather than
-  hidden, and so is the 游戏 page they lived on.
-- **Persistence:** only `pens-notes`, `pens-tasks`, `pens-contacts` and
-  `pens-appearance` are written to `localStorage`. Photo and file lists live in
-  memory for the current session only. (Storage keys keep their original names;
-  renaming them would drop existing notes.)
+On 常用, swipe right for 今日 and left for 全部应用. A swipe can start on
+a button or empty space. Choose 编辑 on either widget page to pause paging.
+Drag a card or an icon to reposition it. Drag the lower right handle to
+resize a card. Arrow keys also work on either handle. Use the minus button
+to remove an item from the page and 添加 to insert widgets or app icons.
+完成 commits the draft. 取消 or Escape discards it. 恢复默认 resets the
+current draft to the responsive layout. The dock and library stay fixed.
+
+- The library includes accounts, 数字人, settings, autosaved notes, calendar,
+  reminders, contacts, photos, drawing board, clock, calculator and focus.
+  The sample reader and file download demo have been removed.
+- 数字人 and DivaVidol open in separate windows. DivaVidol appears only
+  when Next and its public scene resources are present.
+- In addition to `pens-notes`, `pens-tasks`, `pens-contacts` and `pens-appearance`,
+  local storage holds `pens-layout-v1-main-page` and `pens-layout-v1-today-page`.
+  A saved layout uses a 12-column, 8-row grid. An empty list represents a
+  blank page. A null or invalid layout loads the defaults. Each client uses
+  its own profile. Imported photos stay in memory for this session.
 - **No network in the panel:** no `fetch`, `XMLHttpRequest`, WebSocket, or
   external URL in `index.html`. The applications have their own clients; that
   code never loads in the panel's window.

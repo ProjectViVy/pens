@@ -17,10 +17,8 @@
 .tile-settings svg { filter:drop-shadow(0 calc(.038 * var(--tile)) calc(.045 * var(--tile)) #162b46ab) }
 .tile-calculator,.tile-clock { background:linear-gradient(155deg,#63697b,#2e3342 54%,#151b27) }
 .tile-draw { background:linear-gradient(155deg,white,#dce6f5) }
-.tile-files { background:linear-gradient(160deg,#28d0ff,#007aff 50%,#0055dc) }
 .tile-contacts { background:linear-gradient(145deg,#35ebe3,#00acb8 60%,#008b91) }
 .tile-focus { background:linear-gradient(145deg,#ae9eff,#714dfc 52%,#532cd9) }
-.tile-reading { background:linear-gradient(135deg,#ffbf30,#ff8300 48%,#ff5a00) }
 .tile-photos,.tile-reminders { background:linear-gradient(#fff,#eaeef7) }
 :is(.tile-notes,.tile-calendar,.tile-reminders,.tile-photos) svg { filter:none }
 [data-day] {

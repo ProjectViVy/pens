@@ -102,4 +102,9 @@ function stopVidol() {
   }
 }
 
-module.exports = { ensureVidol, stopVidol, APP_DIR }
+function hasVidolAssets() {
+  return fs.existsSync(NEXT_BIN) && ['environments/manifest.json','assets','vrma'].every(
+    resource=>fs.existsSync(path.join(APP_DIR,'public',resource)))
+}
+
+module.exports = { ensureVidol, stopVidol, APP_DIR, hasVidolAssets }

@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const { stopStage, STAGE_DIR } = require('./stage-session.cjs')
 const { registerStageIpc, setModelsDir } = require('./stage-window.cjs')
 const { registerVidolIpc } = require('./vidol-window.cjs')
-const { stopVidol } = require('./vidol-session.cjs')
+const { stopVidol, hasVidolAssets } = require('./vidol-session.cjs')
 const { createStageBus } = require('./stage-bus.cjs')
 
 /** 舞台显示总线：后台起，面板退出时关。见 stage-bus.cjs。 */
@@ -35,6 +35,7 @@ async function openPanelWindow() {
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
+      additionalArguments: hasVidolAssets() ? ['--pens-vidol'] : [],
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,

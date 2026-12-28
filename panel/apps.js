@@ -16,7 +16,7 @@ function save(key,value) {
 
 let notes = loadValue('notes','')
 function previewNotes() {
-  document.querySelector('.note-preview').textContent = notes.trim() || '轻点开始记录'
+  document.querySelectorAll('.note-preview').forEach(el => { el.textContent = notes.trim() || '轻点开始记录' })
 }
 previewNotes()
 
@@ -77,8 +77,7 @@ function renderApp(id, body) {
     case 'notes': return notebook(body)
     case 'contacts':
     case 'reminders': return checklist(body,id === 'contacts')
-    case 'photos':
-    case 'files': return imports(body,id === 'photos')
+    case 'photos': return album(body)
     case 'draw': return drawing(body)
     case 'calculator': return calculator(body)
     case 'clock':
@@ -91,14 +90,6 @@ function renderApp(id, body) {
         <button class="secondary" id="focus-reset">重置</button></div></div>`
       $('#focus-reset').onclick = resetFocus
       break
-    case 'reading':
-      body.innerHTML = `<article class="reading">
-        <div class="cover"></div><small>PENS 随读　 /　创作随笔</small><h2>给想法一点留白</h2>
-        <p>有时候，最好的开始不是完整的计划，而是一张空白的纸。</p>
-        <p>把刚刚想到的一句话写下来。画一条还不知道会通向哪里的线。让一个尚未成形的念头，在这里停留一会儿。</p>
-        <p>我们不必一次想清楚所有事情。留一点空间，下一步会慢慢出现。</p>
-        <p>现在，回到笔记，把你的第一个想法留下。</p>
-        <button class="primary" data-open="notes">开始记录</button></article>`
   }
 }
 
@@ -152,6 +143,7 @@ function checklist(body, contact) {
   const list = $('#item-list')
   function persist() {
     if (!save(contact?'contacts':'tasks',data)) toast('未能写入设备，更改仅在本次会话保留')
+    if (!contact) refreshReminders()
   }
   function render() {
     list.replaceChildren()
@@ -196,47 +188,33 @@ function checklist(body, contact) {
   render()
 }
 
-const photos = [], files = []
-function imports(body, photo) {
-  const data = photo ? photos : files
+const photos = []
+function album(body) {
   body.innerHTML = `<div class="collection">
     <div class="import-bar">
-      <label class="primary">${photo?'导入照片':'选择本地文件'}
-        <input id="file-input" type="file" multiple ${photo?'accept="image/*"':''}>
-      </label>
+      <label class="primary">导入照片<input id="file-input" type="file" multiple accept="image/*"></label>
       <p class="save-status">仅在本次会话中显示，不会上传。</p>
     </div>
     <div id="file-list"></div></div>`
   const list = $('#file-list')
   function render() {
     list.replaceChildren()
-    list.className = photo && data.length ? 'photo-grid':'paper'
-    if (!data.length) {
-      list.innerHTML = `<div class="empty">${tile(photo?'photos':'files')}${photo?'选择本地照片，建立本次相册':'选择文件后可在这里查看和下载'}</div>`
+    list.className = photos.length ? 'photo-grid':'paper'
+    if (!photos.length) {
+      list.innerHTML = `<div class="empty">${tile('photos')}选择本地照片，建立本次相册</div>`
     }
-    data.forEach(f => {
-      if (photo) {
-        const img = new Image()
-        img.src = f.url
-        img.alt = f.name
-        list.append(img)
-      } else {
-        const row = document.createElement('div')
-        row.className = 'list-row'
-        row.innerHTML = '<b></b><small></small><a>下载</a>'
-        row.firstChild.textContent = f.name
-        row.children[1].textContent = (f.size/1024).toFixed(1)+' KB'
-        row.lastChild.href = f.url
-        row.lastChild.download = f.name
-        list.append(row)
-      }
-    })
+    for (const photo of photos) {
+      const img = new Image()
+      img.src = photo.url
+      img.alt = photo.name
+      list.append(img)
+    }
   }
   $('#file-input').onchange = e => {
     for (const file of e.target.files) {
-      if (!photo || file.type.startsWith('image/')) data.push({url:URL.createObjectURL(file),name:file.name,size:file.size})
+      if (file.type.startsWith('image/')) photos.push({url:URL.createObjectURL(file),name:file.name})
     }
-    if (photo && data.length) $('.album').style.setProperty('--poster', 'url("' + data.at(-1).url + '")')
+    refreshAlbum()
     e.target.value = ''
     render()
   }

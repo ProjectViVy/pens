@@ -79,7 +79,7 @@ function settings(body) {
           <div class="mini-clock">09:41</div>
           <div class="mini-widgets"><i></i><i></i></div>
           <div class="mini-apps">${favorites.map(tile).join('')}</div>
-          <div class="mini-dock">${dock[0].map(tile).join('')}</div>
+          <div class="mini-dock">${dock.flat().map(tile).join('')}</div>
         </div>
         <div class="look-tags" aria-live="polite">
           <small id="theme-mode"></small><strong id="theme-name"></strong>
