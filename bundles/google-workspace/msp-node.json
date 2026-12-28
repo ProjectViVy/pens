@@ -1,0 +1,4 @@
+{
+  "schema": "pens.msp-node/v1",
+  "entry": "service.mjs"
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "pens.bundle/v1",
+  "id": "google-workspace",
+  "version": "1.0.0",
+  "title": "Google Workspace",
+  "description": "查询 Gmail、日历、Drive、Docs、Sheets 和联系人，审批后发送邮件或修改数据。",
+  "provides": [
+    {
+      "kind": "ability",
+      "id": "google-workspace",
+      "source": {
+        "type": "msp",
+        "config": "msp-node.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "pens.bundle/v1",
+  "id": "feishu",
+  "version": "1.0.0",
+  "title": "飞书",
+  "description": "以应用身份查群、消息、话题和文档，审批后发送或回复消息。",
+  "provides": [
+    {
+      "kind": "ability",
+      "id": "feishu",
+      "source": {
+        "type": "msp",
+        "config": "msp-node.json"
+      }
+    }
+  ]
+}

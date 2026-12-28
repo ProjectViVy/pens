@@ -72,6 +72,7 @@ export function createMspServer({
   getManifest,
   onToolCall,
   onSignalRequest,
+  onDisconnect,
 }) {
   if (!token || typeof token !== 'string') {
     throw new Error('MSP server requires a non-empty auth token')
@@ -112,6 +113,7 @@ export function createMspServer({
 
     socket.on('close', () => {
       clients.delete(peer)
+      if (peer.authenticated) onDisconnect?.(peer)
     })
     socket.on('error', () => {
       clients.delete(peer)

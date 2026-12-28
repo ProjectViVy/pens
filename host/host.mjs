@@ -13,6 +13,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { createMspServer } from './msp-wire.mjs'
 import { McpStdioClient } from './mcp-importer.mjs'
+import { startMspAbility } from './msp-importer.mjs'
 import {
   readSkillPayload,
   readSkillResourcePayload,
@@ -158,6 +159,7 @@ function makeError(code, message) {
 export function createPensHost({
   pensHome = resolveDefaultPensHome(),
   bundleDirs,
+  credentialsFor = () => ({}),
   port = 0,
   leaseTtlMs = 5 * 60_000,
   token = crypto.randomBytes(24).toString('hex'),
@@ -190,8 +192,7 @@ export function createPensHost({
   const skills = new Map()
   /** @type {Map<string, object>} */
   const surfaces = new Map()
-  /** @type {Map<string, McpStdioClient>} */
-  const mcpClients = new Map()
+  const clients = new Set()
   /** @type {Map<string, object>} */
   const leases = new Map()
   /** @type {Map<string, object>} */
@@ -267,10 +268,32 @@ export function createPensHost({
     }
   }
 
-  async function stopAllMcpClients() {
-    const list = [...mcpClients.values()]
-    mcpClients.clear()
+  async function stopClients() {
+    const list = [...clients]
+    clients.clear()
     await Promise.all(list.map((c) => c.stop().catch(() => {})))
+  }
+
+  async function importMspAbility(bundle, def) {
+    const rec = buildIncompleteAbility(bundle, def, null)
+    const unavailable = (reason) => {
+      rec.status = 'unavailable'
+      rec.reason = reason
+      if (running && abilities.get(rec.id) === rec) {
+        catalogRevision++
+        mspServer.broadcastManifestUpdate()
+      }
+    }
+    try {
+      const node = await startMspAbility(bundle, def, credentialsFor, unavailable)
+      clients.add(node)
+      Object.assign(rec, node.descriptor, { executeAction: node.executeAction })
+      Object.assign(rec, evaluateCompleteness(rec))
+      if (!rec.complete) rec.status = 'unavailable'
+      return rec
+    } catch (err) {
+      return buildIncompleteAbility(bundle, def, err.code || 'MSP_IMPORT_FAILED')
+    }
   }
 
   async function importMcpAbility(bundle, def) {
@@ -305,7 +328,7 @@ export function createPensHost({
       await client.start()
       const tools = await client.listTools()
       const resources = await client.listResources()
-      mcpClients.set(def.id, client)
+      clients.add(client)
 
       const actions = tools.map((t) => {
         const { action_class, approval } = classifyMcpTool(t, source)
@@ -401,8 +424,11 @@ export function createPensHost({
   }
 
   async function performReloadBundles() {
-    await stopAllMcpClients()
+    leases.clear()
+    lastObservation.clear()
+    pendingApprovals.clear()
     abilities.clear()
+    await stopClients()
     skills.clear()
     surfaces.clear()
 
@@ -422,12 +448,17 @@ export function createPensHost({
         })
       }
       for (const def of bundle.abilities) {
+        if (abilities.has(def.id)) {
+          scanErrors.push({ dir: bundle.dir, error: 'Duplicate ability id: ' + def.id })
+          continue
+        }
         const srcType = def.source?.type
         let record
         if (srcType === 'mcp') {
           record = await importMcpAbility(bundle, def)
+        } else if (srcType === 'msp') {
+          record = await importMspAbility(bundle, def)
         } else {
-          // Native / MSP ability sources are registered as declared; marked incomplete until runtime wired
           record = buildIncompleteAbility(bundle, def, `source_type_${srcType || 'unknown'}_not_connected`)
         }
         abilities.set(record.id, record)
@@ -462,6 +493,7 @@ export function createPensHost({
       complete: rec.complete,
       missing: rec.missing,
       status: rec.status,
+      ...(rec.reason ? { reason: rec.reason } : {}),
       provenance: rec.provenance,
     }
   }
@@ -474,20 +506,29 @@ export function createPensHost({
     }
   }
 
-  function validateLease(leaseId, identity) {
+  function revokeLease(leaseId) {
+    leases.delete(leaseId)
+    lastObservation.delete(leaseId)
+    for (const [id, entry] of pendingApprovals) {
+      if (entry.leaseId === leaseId) pendingApprovals.delete(id)
+    }
+  }
+
+  function validateLease(leaseId, identity, peer) {
     const lease = leases.get(leaseId)
     if (!lease) throw makeError('LEASE_INVALID', `Unknown lease_id: ${leaseId}`)
     if (Date.now() > lease.expiresAtMs) {
-      leases.delete(leaseId)
+      revokeLease(leaseId)
       throw makeError('LEASE_EXPIRED', `Lease expired: ${leaseId}`)
     }
-    if (lease.owner.harness !== identity.harness) {
-      throw makeError('LEASE_OWNER_MISMATCH', 'Lease belongs to a different harness')
+    if ((peer && lease.peer !== peer) || lease.owner.harness !== identity.harness || lease.owner.sessionId !== identity.sessionId ||
+        lease.owner.agentId !== identity.agentId) {
+      throw makeError('LEASE_OWNER_MISMATCH', 'Lease belongs to a different caller')
     }
     return lease
   }
 
-  async function handleToolCall({ tool, args, identity }) {
+  async function handleToolCall({ tool, args, identity, peer }) {
     if (tool === 'pens_catalog') {
       return {
         schema: 'pens.catalog/v1',
@@ -512,8 +553,12 @@ export function createPensHost({
         throw makeError('ABILITY_NOT_READY', `Ability ${abilityId} is not ready (status=${rec.status})`)
       }
       const leaseId = 'lease_' + crypto.randomBytes(12).toString('hex')
+      for (const [id, lease] of leases) {
+        if (Date.now() > lease.expiresAtMs) revokeLease(id)
+      }
       const expiresAtMs = Date.now() + leaseTtlMs
       leases.set(leaseId, {
+        peer,
         leaseId,
         abilityId,
         owner: {
@@ -531,7 +576,7 @@ export function createPensHost({
     }
 
     if (tool === 'pens_observe') {
-      const lease = validateLease(args?.lease_id, identity)
+      const lease = validateLease(args?.lease_id, identity, peer)
       const rec = abilities.get(lease.abilityId)
       if (!rec) throw makeError('ABILITY_NOT_FOUND', `Ability disappeared: ${lease.abilityId}`)
       const last = lastObservation.get(lease.leaseId) || null
@@ -547,9 +592,10 @@ export function createPensHost({
     }
 
     if (tool === 'pens_act') {
-      const lease = validateLease(args?.lease_id, identity)
+      const lease = validateLease(args?.lease_id, identity, peer)
       const rec = abilities.get(lease.abilityId)
       if (!rec) throw makeError('ABILITY_NOT_FOUND', `Ability disappeared: ${lease.abilityId}`)
+      if (rec.status !== 'ready') throw makeError('ABILITY_NOT_READY', 'Ability is offline')
       const actionId = args?.action
       const action = rec.actions.find((a) => a.id === actionId)
       if (!action) {
@@ -558,7 +604,7 @@ export function createPensHost({
       if (action.approval === 'required') {
         pruneExpiredApprovals()
         const approvalId = 'appr_' + crypto.randomBytes(10).toString('hex')
-        const expiresAtMs = Date.now() + APPROVAL_TTL_MS
+        const expiresAtMs = Math.min(lease.expiresAtMs, Date.now() + APPROVAL_TTL_MS)
         const entry = {
           approvalId,
           leaseId: lease.leaseId,
@@ -590,7 +636,7 @@ export function createPensHost({
       }
       const timeoutMs = typeof args?.timeout_ms === 'number' && args.timeout_ms > 0 ? args.timeout_ms : 30_000
       const result = await rec.executeAction(action.id, args?.arguments ?? {}, timeoutMs)
-      lastObservation.set(lease.leaseId, {
+      if (leases.has(lease.leaseId)) lastObservation.set(lease.leaseId, {
         action: action.id,
         at: new Date().toISOString(),
         ok: true,
@@ -633,11 +679,12 @@ export function createPensHost({
           }
         }
         const rec = abilities.get(entry.abilityId)
-        if (!rec || typeof rec.executeAction !== 'function') {
+        validateLease(entry.leaseId, entry.owner)
+        if (rec?.status !== 'ready' || typeof rec.executeAction !== 'function') {
           throw makeError('ABILITY_NOT_EXECUTABLE', `Ability "${entry.abilityId}" is no longer executable`)
         }
         const result = await rec.executeAction(entry.actionId, entry.arguments, entry.timeoutMs)
-        lastObservation.set(entry.leaseId, {
+        if (leases.has(entry.leaseId)) lastObservation.set(entry.leaseId, {
           action: entry.actionId,
           at: new Date().toISOString(),
           ok: true,
@@ -746,6 +793,11 @@ export function createPensHost({
         getManifest: buildManifest,
         onToolCall: handleToolCall,
         onSignalRequest: handleSignalRequest,
+        onDisconnect(peer) {
+          for (const [id, lease] of leases) {
+            if (lease.peer === peer) revokeLease(id)
+          }
+        },
       })
       const addr = await mspServer.listen(port, '127.0.0.1')
       listenPort = addr.port
@@ -770,9 +822,11 @@ export function createPensHost({
     async stop() {
       running = false
       stopWatchers()
+      await reloadInFlight
       leases.clear()
+      lastObservation.clear()
       pendingApprovals.clear()
-      await stopAllMcpClients()
+      await stopClients()
       if (mspServer) {
         await mspServer.close()
         mspServer = null

@@ -1,0 +1,17 @@
+{
+  "schema": "pens.bundle/v1",
+  "id": "github",
+  "version": "1.0.0",
+  "title": "GitHub",
+  "description": "查仓库、议题、拉取请求、评审与 CI，审批后评论或回复评审。",
+  "provides": [
+    {
+      "kind": "ability",
+      "id": "github",
+      "source": {
+        "type": "msp",
+        "config": "msp-node.json"
+      }
+    }
+  ]
+}

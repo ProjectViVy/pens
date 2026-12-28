@@ -3,7 +3,8 @@
  * Standalone CLI entry for PENS Host (docs/pens.md v0.2).
  * Usage: node desktop-shell/pens/host/cli.mjs [--port <n>] [--home <dir>]
  */
-import { createPensHost, resolveDefaultPensHome } from './host.mjs'
+import { resolveDefaultPensHome } from './host.mjs'
+import { createServiceHost } from './services.mjs'
 
 function parseArgs(argv) {
   const opts = {}
@@ -19,7 +20,7 @@ function parseArgs(argv) {
 }
 
 const opts = parseArgs(process.argv.slice(2))
-const host = createPensHost({
+const host = createServiceHost({
   pensHome: opts.pensHome || resolveDefaultPensHome(),
   port: Number.isFinite(opts.port) ? opts.port : 0,
 })
