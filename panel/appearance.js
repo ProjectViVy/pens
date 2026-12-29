@@ -3,7 +3,7 @@
 // A standalone installation without a desktop snapshot can still choose local colors.
 const paletteRoles = ['base','layer','raised','text','secondary','border','brand','emphasis']
 const tones = {blue:'湖蓝',green:'青绿',gray:'银灰'}
-const savedLook = loadValue('appearance',{})
+const savedLook = window.pens?.embedded ? {} : loadValue('appearance',{})
 const look = {
   dark: Boolean(savedLook.dark),
   tone: Object.hasOwn(tones,savedLook.tone) ? savedLook.tone : 'blue',
@@ -11,13 +11,14 @@ const look = {
 let desktopPalette
 
 function initAppearance() {
+  $('#theme-toggle').onclick = () => openDetail('appearance')
+  // Only a standalone launcher may paint its local look before the snapshot.
+  if (!window.pens?.embedded) applyAppearance()
   window.pens?.onTheme?.(palette => {
     if (desktopPalette && palette.sequence <= desktopPalette.sequence) return
     desktopPalette = palette
     applyAppearance()
   })
-  $('#theme-toggle').onclick = () => openDetail('appearance')
-  applyAppearance()
 }
 
 function changeLook(changes) {
@@ -32,9 +33,10 @@ function applyAppearance() {
   const managed = Boolean(window.pens?.embedded || palette)
   const dark = palette ? palette.dark : look.dark
   body.classList.toggle('dark',dark)
-  body.dataset.tone = look.tone
-  if (palette) body.dataset.skin = palette.skin
-  else delete body.dataset.skin
+  if (palette) {
+    delete body.dataset.tone
+    body.dataset.skin = palette.skin
+  } else body.dataset.tone = look.tone
   paletteRoles.forEach((role,i) => {
     const key = '--diva-'+role
     if (palette) body.style.setProperty(key,palette.colors[i])

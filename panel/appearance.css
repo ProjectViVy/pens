@@ -1,3 +1,7 @@
+/* Keep the native view's background until a desktop palette or local tone is
+   ready. The home grid still needs layout while the deferred scripts run. */
+body:not([data-skin]):not([data-tone]) { visibility:hidden; background:transparent }
+
 /* Keep the home screen, miniature and local swatches on the same gradients. */
 body {
   --lake:linear-gradient(to bottom right,light-dark(#287881,#154451),light-dark(#354a80,#18213e));
