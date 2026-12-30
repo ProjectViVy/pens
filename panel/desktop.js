@@ -3,14 +3,14 @@
 const $ = selector => document.querySelector(selector)
 const { symbol, tile } = artwork
 const nativeApps = {
-  accounts: {title:'账号连接', category:'工具', description:'Google · GitHub · 飞书', keywords:'谷歌 授权'},
-  skills: {title:'技能管理', category:'工具', description:'导入和管理外置技能', keywords:'skill 插拔 SKILL.md'},
-  digitalhuman: {title:'数字人', category:'虚拟角色', description:'Live2D 舞台', open:'openStage', close:'closeStage'},
-  cloudhop: {title:'云端快递', category:'游戏', description:'横版跳跃 · DIVA 观战', keywords:'游戏 冒险 兔子 cloudhop', open:'openCloudhop', close:'closeCloudhop'},
-  'buddy-brain': {title:'Buddy Brain', category:'游戏', description:'Minecraft 同伴控制台', keywords:'我的世界 同伴 方块 buddy-brain', open:'openBuddyBrain', close:'closeBuddyBrain'},
+  accounts: {title:'账号连接', description:'Google · GitHub · 飞书', keywords:'谷歌 授权'},
+  skills: {title:'技能管理', description:'导入和管理外置技能', keywords:'skill 插拔 SKILL.md'},
+  digitalhuman: {title:'数字人', description:'Live2D 舞台', open:'openStage', close:'closeStage'},
+  cloudhop: {title:'云端快递', description:'横版跳跃 · DIVA 观战', keywords:'游戏 冒险 兔子 cloudhop', open:'openCloudhop', close:'closeCloudhop'},
+  'buddy-brain': {title:'Buddy Brain', description:'Minecraft 同伴控制台', keywords:'我的世界 同伴 方块 buddy-brain', open:'openBuddyBrain', close:'closeBuddyBrain'},
 }
 if (window.pens?.vidolAvailable) {
-  nativeApps.vidol = {title:'DivaVidol', category:'虚拟角色', description:'VRM 舞台', open:'openVidol', close:'closeVidol'}
+  nativeApps.vidol = {title:'DivaVidol', description:'VRM 舞台', open:'openVidol', close:'closeVidol'}
 }
 const ids = Object.keys(nativeApps)
 const pages = [$('#today-page'), $('#main-page'), $('#library-page')]
@@ -45,8 +45,8 @@ function toast(text) {
 
 function selectPage(index) {
   current = index
-  $('#dock').hidden = index===2
-  $('#edit-layout').hidden = active !== null || index===2
+  $('#dock').hidden = index>=2
+  $('#edit-layout').hidden = active !== null || index>=2
   pages.forEach((page,i) => {
     page.inert = i !== index
     $('#pages-nav').children[i].setAttribute('aria-current', String(i === index))
@@ -58,24 +58,9 @@ function goPage(index, animate = true) {
   viewport.scrollTo({left:index*viewport.clientWidth, behavior:smooth?'smooth':'instant'})
   selectPage(index)
 }
-function setupLibrary() {
-  const list = $('#app-list')
-  const filters = $('#app-filters')
-  list.innerHTML = ids.map(appButton).join('')
-  const categories = new Set(ids.map(id => nativeApps[id].category))
-  for (const category of ['全部', ...categories]) {
-    const button = document.createElement('button')
-    button.textContent = category
-    button.ariaPressed = String(category === '全部')
-    button.onclick = () => {
-      for (const filter of filters.children) filter.ariaPressed = String(filter === button)
-      for (const app of list.children) {
-        app.hidden = category !== '全部' && nativeApps[app.dataset.open].category !== category
-      }
-      list.scrollTop = 0
-    }
-    filters.append(button)
-  }
+function renderPageNav() {
+  $('#pages-nav').innerHTML = pages.map(p => `<button aria-label="${p.ariaLabel}" title="${p.ariaLabel}"></button>`).join('')
+  Array.from($('#pages-nav').children).forEach((b,i) => { b.onclick = () => goPage(i) })
 }
 
 function setupHome() {
@@ -83,8 +68,6 @@ function setupHome() {
   $('#dock').innerHTML = '<div>'+ids.map(appButton).join('')+'</div>'
   setupLibrary()
   setupWidgets()
-  $('#pages-nav').innerHTML = pages.map(p => `<button aria-label="${p.ariaLabel}" title="${p.ariaLabel}"></button>`).join('')
-  Array.from($('#pages-nav').children).forEach((b,i) => { b.onclick = () => goPage(i) })
   new ResizeObserver(() => { if (viewport.clientWidth) goPage(current, false) }).observe(viewport)
   setupSwipes()
   goPage(current,false)
@@ -107,6 +90,7 @@ function setupSwipes() {
   }
   viewport.onpointermove=e=>{
     if (start?.pointer!==e.pointerId) return
+    if (libraryDrag) { start=null; return }
     const dx=e.clientX-start.x, dy=e.clientY-start.y
     if (!dragged) {
       if (Math.abs(dx)<10 || Math.abs(dx)<Math.abs(dy)*1.25) return
@@ -117,6 +101,7 @@ function setupSwipes() {
   }
   function finish(e) {
     if (start?.pointer!==e.pointerId) return
+    if (libraryDrag) { start=null; return }
     const {index,x,y}=start
     start=null
     const dx=e.clientX-x, dy=e.clientY-y
@@ -302,7 +287,7 @@ document.addEventListener('click', e => {
   launch(button.dataset.open)
 })
 document.addEventListener('keydown', e => {
-  if (e.isComposing || $('dialog[open]')) return
+  if (libraryDrag || e.isComposing || $('dialog[open]')) return
   if (editingLayout) return editKey(e)
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k') {
     e.preventDefault()

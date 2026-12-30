@@ -18,6 +18,7 @@
   <script defer src="panel/appearance.js"></script>
   <script defer src="panel/layout.js"></script>
   <script defer src="panel/widgets.js"></script>
+  <script defer src="panel/library.js"></script>
   <script defer src="panel/desktop.js"></script>
 </head>
 <body>
@@ -54,11 +55,7 @@
           <div class="board-grid" aria-label="今日桌面"></div>
         </section>
         <section class="page" id="library-page" aria-label="全部应用" inert>
-          <div class="library">
-            <h2>全部应用</h2>
-            <div id="app-filters" role="group" aria-label="应用分类"></div>
-            <div id="app-list"></div>
-          </div>
+          <div class="library"></div>
         </section>
       </div>
       <div id="pages-nav" role="group" aria-label="主屏幕分页"></div>
@@ -91,6 +88,13 @@
       <button data-dismiss class="icon-button" data-symbol="close" aria-label="关闭添加窗口"></button>
     </div>
     <div id="gallery-items"></div>
+  </dialog>
+  <dialog id="app-folder" aria-label="应用文件夹">
+    <div class="dialog-head">
+      <input aria-label="文件夹名称" maxlength="16" autocomplete="off">
+      <button class="icon-button" data-dismiss aria-label="关闭文件夹" data-symbol="close"></button>
+    </div>
+    <div class="folder-apps"></div>
   </dialog>
   <dialog id="search-dialog" aria-label="搜索应用">
     <div class="dialog-head">

@@ -31,8 +31,8 @@ serve the standalone Electron window and the PENS tab in DIVA.
   to the latest locally imported photo for this session.
 - **Implementation choice** — 常用 groups the clock, focus timer and note.
   In portrait the clock sits above the other two. 今日 on the left groups
-  the album, tasks and calendar. 全部应用 on the right hides the dock and shows a vertically
-  scrollable icon grid with a fixed category selector.
+  the album, tasks and calendar. 全部应用 on the right hides the dock and shows icon pages
+  with 15 positions each (5 × 3 landscape, 3 × 5 portrait).
 - **Implementation choice** — Use the light clock typeface in `--time-font`,
   `--glass` for widgets and `--surface` for app panels. Use `--ink` and
   `--muted` inside panels and shadowed white labels over the wallpaper.
@@ -60,7 +60,13 @@ Drag a card or an icon to reposition it. Drag the lower right handle to
 resize a card. Arrow keys also work on either handle. Use the minus button
 to remove an item from the page and 添加 to insert widgets or app icons.
 完成 commits the draft. 取消 or Escape discards it. 恢复默认 resets the
-current draft to the responsive layout. The dock and library stay fixed.
+current draft to the responsive layout. The dock stays fixed.
+
+On app pages, hold an icon for 350 ms to pick it up. Drop between icons
+to reorder or on another icon to create a folder. Open a folder to rename
+it or lift an app out. Hold at an edge to change pages or create a new
+page at the right. Escape cancels the drag. The local `pens-library-v1`
+layout preserves page breaks, discards empty pages and unwraps singletons.
 
 - The dock, library, app shortcuts and search share one list of native
   apps. 账号连接 and 技能管理 open in the panel. The six widgets open dialogs on the
