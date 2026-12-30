@@ -25,7 +25,7 @@ function defaultWidgets(page) {
   ]
   if (page.id==='main-page') {
     const row = compact ? 6 : 5
-    boxes.push(['app-accounts',4,row,2,2], ['app-skills',6,row,2,2])
+    boxes.push(['app-accounts',0,row,2,2], ['app-skills',2,row,2,2])
   }
   return boxes.map(([id,x,y,w,h])=>({id,x,y,w,h}))
 }
