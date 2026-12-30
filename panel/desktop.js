@@ -45,7 +45,6 @@ function toast(text) {
 
 function selectPage(index) {
   current = index
-  $('#dock').hidden = index>=2
   $('#edit-layout').hidden = active !== null || index>=2
   pages.forEach((page,i) => {
     page.inert = i !== index

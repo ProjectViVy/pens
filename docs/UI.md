@@ -31,7 +31,7 @@ serve the standalone Electron window and the PENS tab in DIVA.
   to the latest locally imported photo for this session.
 - **Implementation choice** — 常用 groups the clock, focus timer and note.
   In portrait the clock sits above the other two. 今日 on the left groups
-  the album, tasks and calendar. 全部应用 on the right hides the dock and shows icon pages
+  the album, tasks and calendar. 全部应用 on the right keeps the dock visible across icon pages
   with 15 positions each (5 × 3 landscape, 3 × 5 portrait).
 - **Implementation choice** — Use the light clock typeface in `--time-font`,
   `--glass` for widgets and `--surface` for app panels. Use `--ink` and
