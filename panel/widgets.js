@@ -19,10 +19,14 @@ function defaultWidgets(page) {
   const boxes = page.id==='today-page' ? [
     ['photo',0,1,5,3], ['todo',0,4,5,3], ['month',5,1,7,6],
   ] : compact ? [
-    ['time',0,0,12,3], ['focus',0,3,5,4], ['note',5,3,7,4],
+    ['time',0,0,12,3], ['focus',0,3,5,3], ['note',5,3,7,3],
   ] : [
-    ['time',0,2,4,4], ['focus',4,2,3,4], ['note',7,2,5,4],
+    ['time',0,1,4,4], ['focus',4,1,3,4], ['note',7,1,5,4],
   ]
+  if (page.id==='main-page') {
+    const row = compact ? 6 : 5
+    boxes.push(['app-accounts',4,row,2,2], ['app-skills',6,row,2,2])
+  }
   return boxes.map(([id,x,y,w,h])=>({id,x,y,w,h}))
 }
 

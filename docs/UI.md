@@ -30,7 +30,8 @@ serve the standalone Electron window and the PENS tab in DIVA.
   `panel/lake.png` for the note widget and `panel/sunrise.svg` for the empty album. The album switches
   to the latest locally imported photo for this session.
 - **Implementation choice** — 常用 groups the clock, focus timer and note.
-  In portrait the clock sits above the other two. 今日 on the left groups
+  The 账号连接 and 技能管理 shortcuts sit below the widgets.
+  In portrait the clock sits above the other two widgets. 今日 on the left groups
   the album, tasks and calendar. 全部应用 on the right keeps the dock visible across icon pages
   with 15 positions each (5 × 3 landscape, 3 × 5 portrait).
 - **Implementation choice** — Use the light clock typeface in `--time-font`,
