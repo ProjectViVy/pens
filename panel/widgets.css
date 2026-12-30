@@ -7,18 +7,28 @@
   grid-template:repeat(8,minmax(0,1fr)) / repeat(12,minmax(0,1fr));
   gap:clamp(8px,2.1dvh,25px) clamp(10px,1.8vw,35px);
 }
-.library { align-content:center; width:min(88vw,570px); gap:clamp(12px,3dvh,28px) }
-.library h2 { font-size:clamp(19px,3.3dvh,30px); font-weight:600; color:white }
-[data-skin] .library h2 { color:var(--ink) }
-#app-list { display:grid; gap:clamp(9px,2dvh,18px); --tile:clamp(38px,8dvh,76px) }
-#desktop #app-list .app {
-  display:grid; grid-template-columns:auto 1fr auto; gap:clamp(13px,2dvh,22px); text-align:left;
-  width:100%; padding:clamp(9px,1.9dvh,20px) 5%; border-radius:clamp(16px,2.7dvh,24px);
-  background:var(--surface); border:1px solid var(--rim); box-shadow:var(--lift);
-  font-size:clamp(16px,2.1dvh,21px); font-weight:600; color:var(--ink); text-shadow:none;
+.library {
+  width:min(94vw,720px); grid-template-rows:auto auto minmax(0,1fr);
+  gap:clamp(10px,2.6dvh,26px); text-align:center;
 }
-#app-list small { display:block; margin-top:3px; font-size:.8em; font-weight:400; color:var(--muted) }
-#app-list .symbol { color:var(--muted) }
+.library h2 { margin:0; font-size:clamp(21px,3.5dvh,32px); font-weight:600; color:white; text-shadow:0 1px 5px #03224480 }
+[data-skin] .library h2 { color:var(--ink); text-shadow:none }
+#app-filters {
+  justify-self:center; display:flex; padding:4px; background:var(--glass);
+  border:1px solid var(--rim); border-radius:24px; box-shadow:var(--lift);
+}
+#app-filters button {
+  min-width:clamp(56px,15vw,86px); padding:0 10px; height:clamp(32px,4.6dvh,40px);
+  border-radius:20px; font-size:14px; font-weight:500;
+}
+#app-filters button:hover { background:var(--line) }
+#app-filters button[aria-pressed=true] { background:var(--solid); color:var(--accent); box-shadow:0 1px 5px #041f4726 }
+#app-list {
+  --tile:clamp(62px,min(16vw,11dvh),100px); --caption:clamp(13px,1.9dvh,17px);
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-content:start;
+  row-gap:clamp(24px,6dvh,60px); padding:clamp(12px,3dvh,30px) 0;
+  overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:thin;
+}
 .slot {
   container-type:size; display:grid; place-items:center; min-width:0; min-height:0;
   position:relative; border-radius:clamp(13px,1.8vw,30px);
@@ -110,11 +120,6 @@
 @media(aspect-ratio < 6/5) {
   .board-grid { width:91%; gap:clamp(6px,1.8dvh,16px) 1.6vw }
   .slot .app { --tile:min(88cqw,68cqh,95px); --caption:clamp(12px,min(19cqw,15cqh),20px) }
-}
-@media(max-height:500px) {
-  .library,#app-list { gap:6px }
-  #desktop #app-list .app { padding-block:5px; font-size:15px }
-  #app-list small { margin-top:0 }
 }
 @media(max-height:600px) {
   .board-grid { width:91%; gap:6px 1.4vw }
