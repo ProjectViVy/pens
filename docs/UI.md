@@ -23,16 +23,17 @@ serve the standalone Electron window and the PENS tab in DIVA.
 
 - **User direction** — A classic tablet layout, using the second reference for
   the large clock on the left, widgets on the right and a compact
-  dock for the available native apps.
+  dock for 账号连接 and 技能管理.
 - **Implementation choice** — Keep the PENS wordmark at the top left. The home
   screen and its preview share one diagonal CSS gradient in `panel/appearance.css`.
   It uses the desktop palette or local light and dark tones. Keep
   `panel/lake.png` for the note widget and `panel/sunrise.svg` for the empty album. The album switches
   to the latest locally imported photo for this session.
 - **Implementation choice** — 常用 groups the clock, focus timer and note.
-  The 账号连接 and 技能管理 shortcuts sit below the widgets.
+  The 数字人 shortcut sits below the widgets on the left.
   In portrait the clock sits above the other two widgets. 今日 on the left groups
-  the album, tasks and calendar. 全部应用 on the right keeps the dock visible across icon pages
+  the album, tasks and calendar. The third page starts with 云端快递 and Buddy Brain,
+  plus DivaVidol when available. The dock remains visible across icon pages
   with 15 positions each (5 × 3 landscape, 3 × 5 portrait).
 - **Implementation choice** — Use the light clock typeface in `--time-font`,
   `--glass` for widgets and `--surface` for app panels. Use `--ink` and

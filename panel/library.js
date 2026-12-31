@@ -29,8 +29,8 @@ function libraryPages(saved, available) {
   return result
 }
 
-function setupLibrary() {
-  let layout = libraryPages(loadValue(libraryKey,[]),ids)
+function setupLibrary(available) {
+  let layout = libraryPages(loadValue(libraryKey,[]),available)
   const dialog = $('#app-folder')
   const name = dialog.querySelector('input')
   const contents = dialog.querySelector('.folder-apps')
@@ -152,7 +152,7 @@ function setupLibrary() {
       else before.apps.push(item)
     } else dest.splice(index,0,item)
     // Normalize empty pages, single-app folders and overflow after a move.
-    layout = libraryPages(layout,ids)
+    layout = libraryPages(layout,available)
     persist()
     const id = typeof item==='string' ? item : item.apps[0]
     return 2+layout.findIndex(page=>page.some(entry=>entry===id || entry.apps?.includes(id)))

@@ -13,6 +13,8 @@ if (window.pens?.vidolAvailable) {
   nativeApps.vidol = {title:'DivaVidol', description:'VRM 舞台', open:'openVidol', close:'closeVidol'}
 }
 const ids = Object.keys(nativeApps)
+const dockIds = ['accounts','skills']
+const libraryIds = ids.filter(id => !dockIds.includes(id) && id!=='digitalhuman')
 const pages = [$('#today-page'), $('#main-page'), $('#library-page')]
 const viewport = $('#pages')
 const running = new Set()
@@ -64,8 +66,8 @@ function renderPageNav() {
 
 function setupHome() {
   document.querySelectorAll('[data-symbol]').forEach(el => { el.innerHTML = symbol(el.dataset.symbol) })
-  $('#dock').innerHTML = '<div>'+ids.map(appButton).join('')+'</div>'
-  setupLibrary()
+  $('#dock').innerHTML = '<div>'+dockIds.map(appButton).join('')+'</div>'
+  setupLibrary(libraryIds)
   setupWidgets()
   new ResizeObserver(() => { if (viewport.clientWidth) goPage(current, false) }).observe(viewport)
   setupSwipes()
